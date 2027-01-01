@@ -1,12 +1,14 @@
 const meteo='https://api.open-meteo.com/v1/forecast?latitude=44.813&longitude=20.46&current=temperature_2m,weather_code,is_day&timezone=Europe%2FBelgrade'
-const inBelgrade=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',month:'numeric',hour:'2-digit',hourCycle:'h23'})
+const inBelgrade=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',hourCycle:'h23'})
 let weather=null,lastAttempt=0
 function conditions(){
  const clock=Object.fromEntries(inBelgrade.formatToParts(new Date()).map(p=>[p.type,+p.value]))
  const live=weather&&Date.now()-weather.received<3600000?weather:null
  const code=live?.weather_code
  const kind=code==null?'offline':code>=95?'storm':(code>=71&&code<=77)||code===85||code===86?'snow':code>=51?'rain':code>=45?'fog':code>=3?'cloud':code>0?'part':'clear'
- return {month:clock.month,night:live?!live.is_day:clock.hour<7||clock.hour>=19,kind,live}
+ // Extend the December scene through January 11, 2027 in Belgrade.
+ const festive=clock.month===12||(clock.year===2027&&clock.month===1&&clock.day<=11)
+ return {month:festive?12:clock.month,night:live?!live.is_day:clock.hour<7||clock.hour>=19,kind,live}
 }
 function showWeather(){
  const {live,kind,night}=conditions()
@@ -44,7 +46,9 @@ function paintWorld(){
  const n=+$('#stage').value
  draw($('#sample'),n,{month:+month,kind,night:$('#night').checked})
  }else{
- draw($('#world'),count())
+ const sky=conditions()
+ if(sky.month===12)sky.kind='snow'
+ draw($('#world'),count(),sky)
  }
 }
 function worldInfo(){
@@ -68,6 +72,9 @@ function startWorld(){
  $('#atlas').onclose=paintWorld
  updateWeather()
  setInterval(updateWeather,60000)
+ // Refresh the static scene at the cutoff even with reduced motion.
+ const untilWinter=Date.parse('2027-01-12T00:00:00+01:00')-Date.now()
+ if(untilWinter>0&&untilWinter<2147483647)setTimeout(paintWorld,untilWinter+50)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateWeather();paintWorld()}})
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting})
