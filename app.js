@@ -9,7 +9,26 @@ $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
 $('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / '+total()+' · '+Math.round(n/(total()||1)*100)+'%',100*n/(total()||1),'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
 $('footer').innerHTML='До конца 2027 года осталось дней — '+Math.ceil((100-p)*3.65)+' · '+(online?'Общая игра в облаке':'Сохранение только в этом браузере')+'<br><br><button onclick="backup()">Скачать прогресс</button>'
 }
+function today(){
+ const d=new Date()
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
+}
+const dayForms=new Intl.PluralRules('ru')
+function dueLabel(iso,done){
+ if(!iso)return ''
+ const end=Date.parse(iso+'T00:00:00Z')
+ const days=(end-today())/86400000
+ const date=new Date(end).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+ const n=Math.abs(days),form=dayForms.select(n)
+ const unit=({one:'день',few:'дня',many:'дней'})[form]
+ const text=done?'Срок':days<0?'Просрочено на '+n+' '+unit:days===0?'Сегодня':days===1?'Завтра':(form==='one'?'Остался ':'Осталось ')+n+' '+unit
+ const style=done?'':days<0?'late':days<=3?'soon':''
+ return '<span class="deadline '+style+'">'+text+' · '+date+'</span>'
+}
+let renderedDay
+function refreshDay(){if(renderedDay!==today())render();else stats()}
 function render(){
+renderedDay=today()
 awards[7][2]=total()||1;awards[5][2]=Math.ceil(total()/2)||1;if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();draw($('#world'),count())
 $('nav').innerHTML=['Квесты 2027','Награды','Итоги 2026'].map((v,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};render()">${v}</button>`).join('')
 let list=goals.map((g,i)=>i).filter(i=>active(goals[i])&&(owner<0||owner===who(i)))
@@ -19,7 +38,7 @@ if(page===0){
 for(let i of list){
 let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
+html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date)}${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
 for(let [icon,title,min] of awards)html+='<article><span style="font-size:32px">'+(count()>=min?icon:'🔒')+'</span><div><b>'+title+'</b><small>'+Math.min(count(),min)+' / '+min+' квестов</small></div></article>'
@@ -53,7 +72,7 @@ let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px'
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
 }}
 function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save,goals}));a.download='duo2027.json';a.click()}
-function start(){render();setInterval(stats,60000);if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
+function start(){render();setInterval(refreshDay,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDay()});if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
 
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)draw($('#world'),count())},220)
 }
@@ -62,9 +81,14 @@ const people=()=>[...names,'Вместе']
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const dlg=$('#questDialog')
 let completed,editing,original,writing=false
+const due=$('#due')
+due.oninput=()=>{$('#clearDue').hidden=!due.value}
+$('#clearDue').onclick=()=>{due.value='';due.oninput()}
 function editQuest(i){
  editing=i
  original=goals[i]
+ due.value=original?.[5]||""
+ due.oninput()
  completed=save[i]??null
  $('#removeQuest').hidden=!original
  const [title,cat,pts]=original||['','',50]
@@ -116,7 +140,8 @@ $('#editor').onsubmit=async e=>{
  const note=$('#notice'),title=$('#questTitle').value.trim(),cat=$('#category').value.trim()
  if(!title||!cat||/[<>]/.test(title+cat)){note.textContent='Заполните название и категорию без знаков < и >.';return}
  const goal=[title,cat,+$('#points').value,+$('#person').value]
- const change=original?{goal,id:editing,before:original}:{goal}
+ if(due.value)goal.push(false,due.value)
+ const change=original?{goal,id:editing,before:original,clearDeadline:!due.value}:{goal}
  writing=true
  $('#submitQuest').disabled=$('#cancel').disabled=true
  note.textContent='Сохраняем…'

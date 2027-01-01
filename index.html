@@ -20,14 +20,23 @@ dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
 #notice{color:#973d24}#editor small{line-height:1.45}
 @media(max-width:420px){article{gap:8px;padding:12px 9px}.edit{padding:6px}article b{font-size:15px}}
 </style>
+<style>
+#editor .deadlineRow{display:flex;gap:8px;align-items:center;margin:5px 0 14px}
+#editor #due{min-width:0;flex:1;margin:0;color:#204e45;min-height:46px;box-sizing:border-box}
+#editor #clearDue{width:auto;margin:0;padding:12px 10px;font-size:14px}
+.deadline{display:block;font-size:13px;margin-top:7px;font-weight:600;color:#226152}
+.deadline.soon{color:#905200}.deadline.late{color:#a63229}.done .deadline{color:#526351;font-weight:400}
+</style>
 <dialog id=questDialog aria-labelledby=heading><form id=editor>
 <h2 id=heading>Новый квест</h2>
 <label>Название<input id=questTitle required maxlength=140 placeholder="Что хотите сделать?" autofocus></label>
 <label>Кто выполняет<select id=person></select></label>
 <label>Категория<input id=category required list=categories maxlength=36 placeholder="Выберите или введите свою"></label>
 <datalist id=categories></datalist>
+<label for=due>Срок <span style="font-weight:400">(необязательно)</span></label>
+<div class=deadlineRow><input id=due type=date min="0001-01-01" max="9999-12-31"><button type=button id=clearDue hidden>Убрать срок</button></div>
 <label>Награда<select id=points><option value=10>10 XP · Обычный</option><option value=25>25 XP · Необычный</option><option value=50>50 XP · Редкий</option><option value=100>100 XP · Эпический</option><option value=250>250 XP · Легендарный</option></select></label>
 <small>Изменения видны всем, у кого есть ссылка.</small><small id=notice role=alert></small>
 <div class=row><button type=button id=cancel>Отмена</button><button id=submitQuest class=on>Сохранить</button></div>
 <button type=button id=removeQuest hidden style="color:#9b342a;border-color:#d9aca3;background:#fff5ee;margin-top:16px">Удалить квест</button></form></dialog>
-<script src=scene.js?v=5></script><script src=cloud.js?v=5></script><script src=app.js?v=5></script></html>
+<script src=scene.js?v=6></script><script src=cloud.js?v=6></script><script src=app.js?v=6></script></html>
