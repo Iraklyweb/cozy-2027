@@ -41,11 +41,7 @@ function milestones(){
 function paintWorld(){
  if(!goals)return
  const preview=$('#atlas').open
- if(preview){
- const [month,kind]=$('#season').value.split('/')
- const n=+$('#stage').value
- draw($('#sample'),n,{month:+month,kind,night:$('#night').checked})
- }else{
+ if(preview){paintPreview()}else{
  const sky=conditions()
  if(sky.month===12)sky.kind='snow'
  if(inHouse){drawHome(sky);markObject(inside)}
@@ -53,24 +49,15 @@ function paintWorld(){
  }
 }
 function worldInfo(){
+ if($('#atlas').open)previewRefresh()
  roomLinks();if(!inHouse)drawHome(conditions());else draw(world,count())
  const next=milestones().find(([n])=>n>count())
  $('#nextPrize').previousElementSibling.textContent=next?'Следующая награда':'Наш мир'
  $('#nextPrize').textContent=next?next[1]+' · '+count()+' / '+next[0]:total()?'Все локации открыты':'Создайте первый квест'
 }
-function openAtlas(){
- const list=milestones()
- $('#stage').replaceChildren(...list.map(([n,t])=>new Option((n>count()?'🔒 ':'')+t+' · '+n,n)))
- $('#stage').value=list.filter(([n])=>n<=count()).at(-1)[0]
- const {month,night}=conditions()
- $('#season').selectedIndex=month===12?4:month<3?0:month<6?1:month<9?2:3
- $('#night').checked=night
- $('#atlas').showModal()
- paintWorld()
-}
 function startWorld(){
  worldInfo()
- $('#atlas').onchange=paintWorld
+
  $('#atlas').onclose=paintWorld
  updateWeather()
  setInterval(updateWeather,60000)

@@ -1,5 +1,5 @@
 // Both pages share the same progress snapshot. Coordinates use a 320 x 252 grid.
-const rooms=document.querySelector('.panorama'),inside=document.querySelector('#inside')
+const rooms=document.querySelector('section .panorama'),inside=document.querySelector('#inside')
 const homeItems=new Map([[0,'Рабочее место'],[1,'Книжный шкаф'],[3,'Карта Европы'],[4,'Сундук'],[8,'Глобус'],[14,'Копилка'],[17,'Полка с книгами'],[19,'Гардероб']])
 let inHouse=false,focusReward=-1,clearFocus
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
@@ -40,22 +40,26 @@ function visitReward(){
  goRoom(homeItems.has(id),id)
  rooms.scrollIntoView({block:'center',behavior:quiet.matches?'instant':'smooth'})
 }
-function markObject(el){
- if(focusReward<0)return
- const hit=el.rewards?.find(a=>a[0]===focusReward)
+function markObject(el,focusRewardId=focusReward){
+ if(focusRewardId<0)return
+ const hit=el.rewards?.find(a=>a[0]===focusRewardId)
  if(!hit)return
  const [,x,y,w,h]=hit,c=el.getContext('2d')
  c.save()
- c.setTransform(el===inside?3:2,0,0,el===inside?3:2,el===inside?(el.width-960)/2:0,0)
+ c.setTransform((el===inside||el.id==='sampleHome')?3:2,0,0,(el===inside||el.id==='sampleHome')?3:2,(el===inside||el.id==='sampleHome')?(el.width-960)/2:0,0)
  c.lineWidth=2;c.strokeStyle='#fff49b';c.shadowColor='#ff9926';c.shadowBlur=10
  c.beginPath();c.roundRect(x-w-2,y-h-2,2*w+4,2*h+4,5);c.stroke();c.restore()
 }
-inside.addEventListener('click',e=>{
+function homeHit(e){
+ const inside=e.currentTarget
  const b=inside.getBoundingClientRect(),x=160+((e.clientX-b.left)/b.width-.5)*inside.width/3,y=252*(e.clientY-b.top)/b.height
  const pick=inside.rewards.filter(([,a,b,w,h])=>Math.abs(x-a)<=w+3&&Math.abs(y-b)<=h+3)
- if(pick.length)details(pick[0][0])
+ return pick[0]
+}
+inside.addEventListener('click',e=>{
+ const pick=homeHit(e);if(pick)details(pick[0])
 })
-function drawHome(sky){
+function drawHome(sky,inside=document.querySelector("#inside"),owned=id=>!!(save[id]&&goals[id]&&active(goals[id]))){
  const c=inside.getContext('2d')
  c.setTransform(3,0,0,3,(inside.width-960)/2,0)
  c.fillStyle='#673937';c.fillRect(-40,0,400,252)

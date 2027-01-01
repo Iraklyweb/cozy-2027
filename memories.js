@@ -30,7 +30,7 @@ function locateReward(e){
 }
 const world=$('#world')
 function doorway(e){
- const b=world.getBoundingClientRect(),x=480*(e.clientX-b.left)/b.width,y=world.height/2*(e.clientY-b.top)/b.height
+ const world=e.currentTarget,b=world.getBoundingClientRect(),x=480*(e.clientX-b.left)/b.width,y=world.height/2*(e.clientY-b.top)/b.height
  return x>=184&&x<=327&&y>=76&&y<=161
 }
 world.addEventListener('click',e=>{const id=locateReward(e);if(id!==null)details(id);else if(doorway(e))goRoom(true)})
@@ -46,7 +46,7 @@ window.addEventListener('resize',sizeWorld)
 sizeWorld()
 function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cream,gold,roof,windowAt}){
  const preview=el.id==='sample'
- const simulated=preview?new Set(goals.map((g,i)=>i).filter(i=>active(goals[i])).slice(0,n)):null
+ const simulated=preview?previewSet:null
  const got=i=>!!(goals[i]&&active(goals[i])&&(preview?simulated.has(i):save[i]))
  el.rewards=[]
  const q=(H-160)/144
@@ -160,4 +160,4 @@ function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cr
  return {got,item,heart,row}
 }
 
-loadGame()
+

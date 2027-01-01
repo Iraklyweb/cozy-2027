@@ -17,13 +17,16 @@
 @media(max-width:700px){#world{width:100%;margin:0}.skyrow{padding:10px 14px;font-size:13px;flex-wrap:wrap}.skyrow button{padding:10px}.skyrow small{font-size:11px}#atlas select{width:100%}}
 </style>
 <dialog id=atlas aria-label="Предпросмотр мира"><div class=row><h2>Наш мир</h2><button onclick="$('#atlas').close()">Закрыть</button></div>
-<canvas id=sample width=960 height=608></canvas>
+<div id=previewBar role=group aria-label="Место в предпросмотре"><button id=previewYard onclick="choosePreview(false)">🌳 Двор</button><button id=previewHouse onclick="choosePreview(true)">🏡 Дом</button></div>
+<div id=previewStrip class=panorama><canvas id=sample width=960 height=608 aria-label="Предпросмотр двора"></canvas><canvas id=sampleHome width=1194 height=756 aria-label="Предпросмотр интерьера"></canvas></div>
+<select id=previewReward aria-label="Найти награду"></select>
+<p id=previewText role=status></p>
 <div class=row><select id=stage aria-label="Этап строительства"></select><select id=season aria-label="Сезон"><option value="1/snow">Зима · снег</option><option value="4/clear">Весна · сакура</option><option value="7/clear">Лето · поляна</option><option value="10/rain">Осень · дождь</option><option value="12/snow">Декабрь · праздник</option></select><label><input type=checkbox id=night> Ночь</label></div>
-<small>Предпросмотр. Здесь можно посмотреть будущие награды, не меняя прогресс и погоду в игре.</small></dialog>
+<small>Предпросмотр не меняет ваши квесты. Листайте двор и дом свайпом.</small></dialog>
 <style>
-#roomsBar{display:flex;gap:4px;padding:6px;background:#203c3c}
-#roomsBar button{flex:1;background:transparent;color:#d6ebe4;border:0;min-height:43px;font-size:16px}
-#roomsBar button[aria-pressed=true]{background:#ffe399;color:#243c38}
+:is(#roomsBar,#previewBar){display:flex;gap:4px;padding:6px;background:#203c3c}
+:is(#roomsBar,#previewBar) button{flex:1;background:transparent;color:#d6ebe4;border:0;min-height:43px;font-size:16px}
+:is(#roomsBar,#previewBar) button[aria-pressed=true]{background:#ffe399;color:#243c38}
 .panorama{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
 .panorama::-webkit-scrollbar{display:none}
 .panorama canvas{flex:0 0 100%;min-width:100%;width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer}
@@ -68,6 +71,12 @@ dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
 <button type=button id=removeQuest hidden style="color:#9b342a;border-color:#d9aca3;background:#fff5ee;margin-top:16px">Удалить квест</button></form></dialog>
 <style>
 .archiveLine{display:grid;grid-template-columns:1.65em 1fr;align-items:start;gap:8px;line-height:1.45;margin:14px 0}.archiveLine span:first-child{text-align:center;font-size:20px;line-height:1.2}.archiveLine span:last-child{min-width:0}
+#previewStrip{border-radius:0 0 12px 12px}#previewStrip canvas{border-radius:0}
+#previewBar{border-radius:12px 12px 0 0}#atlas{padding:12px;width:min(840px,96vw,98dvh);overscroll-behavior:contain}
+#atlas .row{margin:5px 0 10px}#atlas #previewReward{margin-top:10px;width:100%}
+#previewText{font-size:14px;color:#204e45;line-height:1.35;margin:8px 0 12px;overflow-wrap:anywhere}
+#atlas select{min-width:0;text-overflow:ellipsis}
+@media(max-width:700px){#atlas .row:has(#stage){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#stage{grid-column:1/-1}#atlas .row label{white-space:nowrap}#atlas h2{font-size:20px}}
 #memory{padding:24px;max-width:min(92vw,420px);overflow-wrap:anywhere}
 #memory h2{margin:12px 0;font-size:22px}#memoryDate{color:#175f47;font-weight:bold}
 #memoryReward{font-size:15px}#memory button{min-height:44px}article[id^=q]{cursor:pointer}
@@ -75,4 +84,4 @@ article[id^=q]:hover{border-color:#93ab95}.questInfo:focus-visible{outline:2px s
 #sceneTip{margin:0;color:#cee6d7;padding:10px 15px 0;text-align:center;font-size:13px}
 </style>
 <dialog id=memory aria-labelledby=memoryTitle><small id=memoryOwner></small><h2 id=memoryTitle></h2><p id=memoryDate></p><p id=memoryReward></p><button id=visit hidden onclick="visitReward()"></button><button class=on onclick="$('#memory').close()">Закрыть</button></dialog>
-<script src=weather.js?v=13></script><script src=scene.js?v=13></script><script src=cloud.js?v=7></script><script src=app.js?v=13></script><script src=home.js?v=13></script><script src=memories.js?v=13></script></html>
+<script src=weather.js?v=14></script><script src=scene.js?v=14></script><script src=cloud.js?v=7></script><script src=app.js?v=14></script><script src=home.js?v=14></script><script src=memories.js?v=14></script><script src=preview.js?v=14></script></html>
