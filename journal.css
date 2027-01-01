@@ -5,7 +5,7 @@
 #atlas #historyPanel .row{margin:0;gap:5px}
 #historyNote{font-size:11px}
 #badges,#events{font-size:14px;line-height:1.5;color:#34614f;overflow-wrap:anywhere}
-#roomsBar #mailButton{flex:0 0 auto;padding:6px 9px;font-size:14px;color:#ffe399}
+#roomsBar #mailButton{color:#ffe399}
 #post{padding:18px}
 #post h2{font-size:20px;margin:0}
 #post form{margin:10px 0;padding:0;box-shadow:none}
