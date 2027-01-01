@@ -7,5 +7,27 @@
 <p id=loading role=status>Загружаем приключение…</p>
 <div id=game hidden><header><b>🌱 Наш год</b><span id=level></span></header>
 <section><canvas id=world width=480 height=136 aria-label="Наш лагерь"></canvas><div class=stats></div></section>
-<nav></nav><div class=flex id=filters></div><main></main><footer></footer><div id=toast hidden role=status></div>
-</div><script src=scene.js></script><script src=cloud.js?v=3></script><script src=app.js?v=3></script></html>
+<nav></nav><div class=flex id=filters></div><button id=newQuest class=on onclick="editQuest()">＋ Новый квест</button><main></main><footer></footer><div id=toast hidden role=status></div>
+</div><style>
+article div{min-width:0;overflow-wrap:anywhere}article .tools{flex:none;display:grid;gap:6px;justify-items:end}.edit{min-height:42px;font-size:14px;padding:6px 10px;color:#20564a}
+#newQuest{margin-top:14px;min-height:44px;width:100%;font-size:16px}
+dialog{border:0;border-radius:20px;padding:0;background:#fffef8;color:inherit;width:min(440px,94vw);max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
+#editor{margin:0;padding:20px;max-width:none;box-shadow:none}
+#editor h2{margin:0 0 14px}#editor label{display:block;font-weight:600;font-size:14px}
+#editor :is(input,select){margin:5px 0 14px;font-weight:400;font-size:16px;display:block;padding:12px;width:100%;background:white}
+#editor .row>*{flex:1;min-width:0}#editor button{margin:8px 0 0;padding:13px 6px}
+#notice{color:#973d24}#editor small{line-height:1.45}
+@media(max-width:420px){article{gap:8px;padding:12px 9px}.edit{padding:6px}article b{font-size:15px}}
+</style>
+<dialog id=questDialog aria-labelledby=heading><form id=editor>
+<h2 id=heading>Новый квест</h2>
+<label>Название<input id=questTitle required maxlength=140 placeholder="Что хотите сделать?" autofocus></label>
+<label>Кто выполняет<select id=person></select></label>
+<label>Категория<input id=category required list=categories maxlength=36 placeholder="Выберите или введите свою"></label>
+<datalist id=categories></datalist>
+<label>Награда<select id=points><option value=10>10 XP · Обычный</option><option value=25>25 XP · Необычный</option><option value=50>50 XP · Редкий</option><option value=100>100 XP · Эпический</option><option value=250>250 XP · Легендарный</option></select></label>
+<small>Изменения видны всем, у кого есть ссылка.</small><small id=notice role=alert></small>
+<div class=row><button type=button id=cancel>Отмена</button><button id=submitQuest class=on>Сохранить</button></div>
+</form></dialog>
+<script src=scene.js?v=4></script><script src=cloud.js?v=4></script><script src=app.js?v=4></script></html>

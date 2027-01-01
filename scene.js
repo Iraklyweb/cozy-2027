@@ -27,12 +27,12 @@ for(let j=0;j<29;j++){r(291-j*1.2,45+j,3+j*2.4,2,'#743949');r(292-j*1.13,46+j,1+
 r(285,83,13,20,'#754044');r(294,94,2,2,'gold')
 for(let x of [270,302]){r(x,81,11,13,'#87484a');r(x+2,83,7,9,'#ffbf55');r(x+5,83,1,9,'#87484a')}
 }else for(let j=0;j<37;j++){r(292-j,67+j,2*j+1,1,'#bc5535');r(292-j,67+j,j,1,'#ffc45c');r(292-j*.38,67+j,j*.69,1,'#633948')}
-for(let i=0;i<Math.floor(n/2);i++)tree(329+i*10,114,32+i%3*6)
+for(let i=0;i<Math.min(14,Math.floor(n/2));i++)tree(329+i*10,114,32+i%3*6)
 if(n>=6)for(let i=0;i<13;i++){r(113+i*5,113,1,9,'green');r(112+i*5,112,4,4,i%2?'pink':'orange')}
 if(n>=10)for(let j=-8;j<=8;j++)r(80-4*Math.sqrt(66-j*j),122+j,8*Math.sqrt(66-j*j),1,'#53bcca')
 if(n>=12)for(let i=0;i<10;i++)r(53+i*6,118,5,7,'#a56a49')
 if(n>=18)for(let x of [35,405,436]){r(x,89,23,17,'#ffd891');for(let i=0;i<16;i++)r(x+11-i,74+i,i*2,1,'#bc5247');r(x+8,94,6,12,'#693740')}
-if(n===23)for(let i=0;i<200;i++)r(R()*480,R()*60,2,2,['gold','white','pink'][i%3])
+if(n===goals.length)for(let i=0;i<200;i++)r(R()*480,R()*60,2,2,['gold','white','pink'][i%3])
 function sprite(x,y,rows,p){rows.split('/').forEach((line,j)=>[...line].forEach((v,i)=>{if(p[v])r(x+i*2,y+j*2,2,2,p[v])}))}
 for(let i=0;i<2;i++){
 let x=187+i*31

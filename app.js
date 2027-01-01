@@ -5,20 +5,20 @@ const awards=[['🌱','Первые шаги',1],['🏡','С новоселье�
 function stats(){
 let now=new Date(),p=Math.min(100,Math.max(0,(now-new Date(2027,0,1))/315360000)),n=count(),x=xp(),lv=1+Math.floor(x/250)
 $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
-$('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / 23 · '+Math.round(n/23*100)+'%',100*n/23,'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
+$('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / '+goals.length+' · '+Math.round(n/goals.length*100)+'%',100*n/goals.length,'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
 $('footer').innerHTML='До конца 2027 года осталось дней — '+Math.ceil((100-p)*3.65)+' · '+(online?'Общая игра в облаке':'Сохранение только в этом браузере')+'<br><br><button onclick="backup()">Скачать прогресс</button>'
 }
 function render(){
-stats();draw($('#world'),count())
+awards[7][2]=goals.length;awards[5][2]=Math.ceil(goals.length/2);if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();draw($('#world'),count())
 $('nav').innerHTML=['Квесты 2027','Награды','Итоги 2026'].map((v,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};render()">${v}</button>`).join('')
-let list=goals.map((g,i)=>i).filter(i=>owner<0||owner===+(i>=10))
-$('#filters').innerHTML=page===1?'<strong>Коллекция наград · '+awards.filter(a=>count()>=a[2]).length+' / 8</strong>': ['Все',...names].map((v,i)=>`<button class="${owner===i-1?'on':''}" onclick="owner=${i-1};render()">${v}</button>`).join('')+(page?'':`<strong>${list.filter(i=>save[i]).length} из ${list.length}</strong><select aria-label="Статус" onchange="status=+this.value;render()">${['Все квесты','В процессе','Готово'].map((v,i)=>'<option value="'+i+'" '+(i===status?'selected':'')+'>'+v+'</option>').join('')}</select>`)
+let list=goals.map((g,i)=>i).filter(i=>owner<0||owner===who(i))
+$('#filters').innerHTML=page===1?'<strong>Коллекция наград · '+awards.filter(a=>count()>=a[2]).length+' / 8</strong>': ['Все',...(page===0?people():names)].map((v,i)=>`<button class="${owner===i-1?'on':''}" onclick="owner=${i-1};render()">${v}</button>`).join('')+(page?'':`<strong>${list.filter(i=>save[i]).length} из ${list.length}</strong><select aria-label="Статус" onchange="status=+this.value;render()">${['Все квесты','В процессе','Готово'].map((v,i)=>'<option value="'+i+'" '+(i===status?'selected':'')+'>'+v+'</option>').join('')}</select>`)
 let html=''
 if(page===0){
 for(let i of list){
-let [title,cat,pts]=goals[i],date=save[i]
+let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${names[+(i>=10)]} · ${cat}</small><b>${title}</b>${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em></article>`
+html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
 for(let [icon,title,min] of awards)html+='<article><span style="font-size:32px">'+(count()>=min?icon:'🔒')+'</span><div><b>'+title+'</b><small>'+Math.min(count(),min)+' / '+min+' квестов</small></div></article>'
@@ -31,12 +31,13 @@ $('main').innerHTML=html||'<p>Здесь пока нет квестов</p>'
 }
 function flash(msg){let t=$('#toast');t.hidden=false;t.textContent=msg;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3200)}
 async function sync(action){
-if(busy){if(action)flash("Идёт обновление, повторите нажатие");return false}
+if(busy||writing&&!action){if(action)flash("Идёт обновление, повторите нажатие");return false}
 busy=true
 try{
 let next
-next=(await rpc(action)).progress
-if(JSON.stringify(save)!==JSON.stringify(next)){save=next;render()}
+const data=await rpc(action)
+next=data.progress
+if(JSON.stringify(save)!==JSON.stringify(next)||JSON.stringify(goals)!==JSON.stringify(data.goals)){goals=data.goals;save=next;render()}
 return true
 }catch{flash('Не удалось прочитать или сохранить игру. Проверьте доступ.');return false}finally{busy=false}
 }
@@ -50,9 +51,58 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let j=0;j<16;j++)
 let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px';f.style.top=box.top+'px';document.body.append(f)
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
 }}
-function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save}));a.download='duo2027.json';a.click()}
+function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save,goals}));a.download='duo2027.json';a.click()}
 function start(){render();setInterval(stats,60000);if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
 
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)draw($('#world'),count())},220)
 }
+const who=i=>goals[i][3]??Number(i>=10)
+const people=()=>[...names,'Вместе']
+const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const dlg=$('#questDialog')
+let editing,original,writing=false
+function editQuest(i){
+ editing=i
+ original=goals[i]
+ const [title,cat,pts]=original||['','',50]
+ $('#heading').textContent=original?'Изменить квест':'Новый квест'
+ $('#questTitle').value=title
+ $('#person').replaceChildren(...people().map((p,k)=>new Option(p,k)))
+ $('#person').value=original?who(i):owner<0?2:owner
+ $('#categories').replaceChildren(...[...new Set(goals.map(g=>g[1]))].map(c=>new Option(c,c)))
+ $('#category').value=cat
+ $('#points').value=pts
+ $('#notice').textContent=''
+ $('#submitQuest').textContent=original?'Сохранить':'Добавить'
+ dlg.showModal()
+ $('#questTitle').focus()
+}
+$('#cancel').onclick=()=>dlg.close()
+dlg.oncancel=e=>{if(writing)e.preventDefault()}
+$('#editor').onsubmit=async e=>{
+ e.preventDefault()
+ if(writing)return
+ if(busy){await new Promise(resolve=>{const t=setInterval(()=>{if(!busy){clearInterval(t);resolve()}},50)});if(!dlg.open||writing)return}
+ const note=$('#notice'),title=$('#questTitle').value.trim(),cat=$('#category').value.trim()
+ if(!title||!cat||/[<>]/.test(title+cat)){note.textContent='Заполните название и категорию без знаков < и >.';return}
+ const goal=[title,cat,+$('#points').value,+$('#person').value]
+ const change=original?{goal,id:editing,before:original}:{goal}
+ writing=true
+ $('#submitQuest').disabled=$('#cancel').disabled=true
+ note.textContent='Сохраняем…'
+ try{
+ const result=await rpc(change)
+ if(result.conflict){note.textContent='Этот квест уже изменили. Закройте форму и откройте обновлённую карточку.';writing=false;await sync();return}
+ if(!Number.isInteger(result.slot))throw Error()
+ goals=result.goals;save=result.progress
+ if(owner!==goal[3])owner=-1
+ if(!original)status=0
+ dlg.close()
+ render()
+ document.getElementById('q'+result.slot)?.scrollIntoView({block:'center'})
+ flash(original?'Квест обновлён':'✨ Квест добавлен')
+ }catch{note.textContent='Сохранение не подтверждено. Проверьте соединение и список квестов.'}
+ finally{writing=false;$('#submitQuest').disabled=$('#cancel').disabled=false}
+}
+
 loadGame()
