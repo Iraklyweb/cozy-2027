@@ -3,7 +3,9 @@ let ticket='',unread=0,outgoing=false,mailBusy=false,draftId='',draftText=''
 try{ticket=localStorage.getItem(postKey)||''}catch{}
 function setFlag(n){
  unread=n
- $('#mailButton').textContent=n?'📬 '+n:'📪 Почта'
+ const badge=$('#mailCount')
+ badge.hidden=!n
+ badge.textContent=n>99?'99+':n?String(n):''
  $('#mailButton').setAttribute('aria-label','Личная почта · новых '+n)
  if(goals)paintWorld()
 }

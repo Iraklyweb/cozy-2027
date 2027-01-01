@@ -5,7 +5,7 @@
 #atlas #historyPanel .row{margin:0;gap:5px}
 #historyNote{font-size:11px}
 #badges,#events{font-size:14px;line-height:1.5;color:#34614f;overflow-wrap:anywhere}
-#roomsBar #mailButton{color:#ffe399}
+#roomsBar #mailButton{color:#ffe399;position:relative}
 #post{padding:18px}
 #post h2{font-size:20px;margin:0}
 #post form{margin:10px 0;padding:0;box-shadow:none}
@@ -20,3 +20,7 @@
 #mailNote{color:#8b3b2c;font-size:14px}
 #logout{margin-top:20px}
 @media(max-width:420px){#roomsBar button{padding:6px;font-size:14px}#historyPanel #historyNote{max-width:42%}}
+#mailLabel{white-space:nowrap}
+#mailCount{position:absolute;left:min(calc(50% + 38px),100% - 28px);top:1px;display:grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:20px;background:#d92136;color:#fff;font:700 12px/1 system-ui}
+@media(max-width:480px){#mailCount{left:min(calc(50% + 33px),100% - 23px);top:-2px;min-width:18px;height:18px;font-size:11px;padding:0 2px}}
+@media(max-width:355px){#mailCount{top:-4px}}
