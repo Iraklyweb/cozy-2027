@@ -1,4 +1,4 @@
-const endpoint='',publishable=''
+const endpoint='https://sikbuitgiupvrtilqkfz.supabase.co',publishable='sb_publishable_8-dczSRmPbCkbjVA-bTY_g_3iTTxnkP'
 let names,goals,past,secret
 const storage='cozy-2027/device'
 function logout(){location.reload()}
