@@ -14,7 +14,7 @@ try{
 const game=await rpc({},true)
 ;({names,goals,past}=game.content)
 trackers=game.trackers||{};save=game.progress
-$('header b').textContent='🌱 '+names.join(' & ')
+$('#party').textContent=names.join(', ')+' и Марси'
 $('#loading').hidden=true
 $('#game').hidden=false
 start();checkMail()

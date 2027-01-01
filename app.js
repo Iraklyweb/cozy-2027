@@ -19,7 +19,7 @@ const $=s=>document.querySelector(s),key='duo2027-v1',online=location.protocol!=
 let save={},page=0,owner=-1,status=0,timer,busy=false
 const active=g=>!g[4],total=()=>goals.filter(active).length
 const count=()=>Object.keys(save).length,xp=()=>goals.reduce((a,g,i)=>a+(save[i]?g[2]:0),0)
-const awards=[['🌱','Первые шаги',1],['🏡','С новосельем',3],['⛵','Парусник',5],['🌷','Оранжерея',6],['🐟','Мельница',10],['🌉','Поезд через реку',12],['🏘️','Замок на холме',18],['🎆','Мы это сделали!',23]]
+const awards=[['👣','Первые шаги',1],['🏡','С новосельем',3],['⛵','Парусник',5],['🌷','Оранжерея',6],['🐟','Мельница',10],['🌉','Поезд через реку',12],['🏘️','Замок на холме',18],['🎆','Мы это сделали!',23]]
 function stats(){
 let now=new Date(),p=Math.min(100,Math.max(0,(now-new Date(2027,0,1))/315360000)),n=count(),x=xp(),lv=1+Math.floor(x/250)
 $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
@@ -191,4 +191,3 @@ $('#editor').onsubmit=async e=>{
  }catch{note.textContent='Сохранение не подтверждено. Проверьте соединение и список квестов.'}
  finally{writing=false;$('#submitQuest').disabled=$('#cancel').disabled=false}
 }
-
