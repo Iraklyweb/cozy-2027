@@ -4,6 +4,7 @@ duoArt.src='./duo.png'
 // Pixel landscape. The calendar and the preview share one renderer.
 function draw(el,n,env=conditions()){
 const c=el.getContext('2d'),{month,night,kind}=env
+const H=el.height/2
 const scale=el.width/480
 c.setTransform(scale,0,0,scale,0,0)
 const winter=month===12||month<3,spring=month>=3&&month<6,summer=month>=6&&month<9,fall=month>=9&&month<12
@@ -98,11 +99,11 @@ if(n>=5){
 const grass=winter?'#d9edfa':fall?'#eaaa53':spring?'#9edc79':'#98ce56'
 for(let x=0;x<480;x++){
  let h=119+4*sin(x*.035)-Math.max(0,abs(x-230)-130)*.22
- r(x,h,1,80,winter?'#a6c7e4':fall?'#b87c4f':'#55935c')
- r(x,h+5,1,80,grass)
+ r(x,h,1,H,winter?'#a6c7e4':fall?'#b87c4f':'#55935c')
+ r(x,h+5,1,H,grass)
 }
-for(let j=0;j<54;j++)r(290+sin(j*.08)*20-j*.74,123+j,18+j*.6,1,winter?'#b9cfe5':'#edc487')
-for(let i=0;i<470;i++)r(rand()*480,125+rand()*51,rand()*4,1,i%3?'#ffffff64':'#394e6f38')
+for(let j=0;j<H-123;j++)r(266+sin(j*.044)*34-j*.16,123+j,18+j*.6,1,winter?'#b9cfe5':'#edc487')
+for(let i=0;i<1300;i++)r(rand()*480,125+rand()*(H-125),rand()*4,1,i%3?'#ffffff64':'#394e6f38')
 function tree(x,y,h){
  const bark='#754452',leaf=fall?['#9e4043','#ed7640','#ffc451']:spring?['#ca6386','#ffabc4','#ffe2db']:['#1d6363','#399860','#96d453']
  r(x-3,y-h,7,h,bark);r(x-2,y-h,2,h,'#af6962')
@@ -140,21 +141,6 @@ if(n>=6){
  r(95,120,69,3,wood)
 }
 
-if(n>=3){
- r(280,80,72,44,dark);r(283,82,66,39,cream)
- for(let j=0;j<7;j++)r(283,86+j*5,66,1,'#e6b078')
- r(334,47,10,27,wood);r(332,45,14,4,dark)
- for(let i=0;i<5;i++){let p=(i+t*.85)%5;oval(338-2*p+sin(t+p),42-p*5,round(2+p),3,'#fff9e799')}
- roof(316,84,43,42)
- oval(316,68,8,8,dark);oval(316,68,6,6,windowLight);r(315,62,2,13,wood);r(310,67,13,2,wood)
- r(307,94,18,30,dark);r(310,96,12,27,wood);r(319,110,2,2,gold)
- windowAt(290,96);windowAt(333,96)
- r(302,122,28,4,wood)
-}else{
- for(let j=0;j<44;j++){r(314-j,80+j,j*2+1,1,'#b34836');r(314-j,80+j,j,1,'#ffc864');r(314-j*.4,80+j,j*.82,1,'#643444')}
- line(314,80,270,123,'#fff2b5',2);line(314,80,358,123,'#ff9c41',2)
- r(313,65,2,17,dark);r(315,65,14,7,'#db4640')
-}
 if(month===12){
  for(let j=0;j<3;j++)for(let i=0;i<33;i++){
  const w=round(i*(.58+j*.12)),y=50+i+j*19
@@ -174,16 +160,18 @@ if(n>0&&n===total()){
  oval(x,y,12,14,['#ff6854','#6a52bd','#ffb132','#d84666','#50a6b1'][j]);oval(x,y,6,14,'#fff1bb');r(x-3,y+16,7,5,wood)
  }
 }
-if(grey)r(0,0,480,176,'#36569226')
-if(night)r(0,0,480,176,'#11194066')
-if(night&&n>=3)for(let x of [294,337]){glow(x,101,25,'#ffc349ce');windowAt(x-4,96)}
+const {got,item,heart,row}=drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cream,gold,roof,windowAt})
+if(grey)r(0,0,480,H,'#36569226')
+if(night)r(0,0,480,H,'#11194066')
 if(kind==='fog')for(let j=0;j<4;j++)r(0,54+j*11,480,26,'#e5eef43c')
 if(n>=1){
+ c.save();c.translate(-28,row(238)-158)
  oval(155,158,20,4,dark);line(144,151,165,158,wood,4);line(144,157,165,151,wood,4)
  glow(155,149,33,'#ff9924cc')
  for(let i=0;i<7;i++){let h=round(6+abs(sin(i+t*3))*6)
  oval(146+i*3,150,2,h,'#ff722b');oval(146+i*3,152,2,h-4,'#ffe269')}
  for(let i=0;i<8;i++)r(153+sin(t+i)*9,142-(i*6+t*12)%23,1,2,gold)
+ c.restore()
 }
 function sprite(x,y,rows,p,s=2){rows.split('/').forEach((row,j)=>[...row].forEach((a,i)=>{if(p[a])r(x+i*s,y+j*s,s,s,p[a])}))}
 // A shared clock keeps the two views in phase. No movement in reduced-motion mode.
@@ -198,6 +186,12 @@ const path=clamp((loop-2.8)/7.6)
 const angle=PI*2*(path-sin(2*PI*path)*.085)
 const depth=cos(angle),side=sin(angle)
 const running=pulse(loop-2.8,7.6,.3)
+const zoom=H>320?1.32:1
+const foot=H-27
+c.save()
+c.translate(236,foot)
+c.scale(zoom,zoom)
+c.translate(-236,-155)
 const dogX=236+side*66,dogY=146+depth*18-8*side*side
 const dogScale=.605+.075*depth
 const stride=angle*14
@@ -315,24 +309,40 @@ if(duoArt.naturalWidth){
   c.restore()
  }
 }
+if(got(7)){
+ const shine=1+Math.sin(time*4)
+ star(205,57,'#fffce0');glow(205,57,4+shine,'#fff4ac')
+ el.rewards.push([7,236+(206-236)*zoom,foot-101*zoom,20,20])
+}
+if(got(21)){
+ r(280,108,8,4,'#af6a28');oval(284,110,3,3,gold);r(283,109,3,3,'#fff5d6')
+ el.rewards.push([21,236+48*zoom,foot-45*zoom,16,16])
+}
 if(depth>=0)marcy()
+if(got(13)){
+ const xx=dogX,yy=dogY-12*dogScale
+ r(xx-3,yy,2,6,'#c73952');r(xx+1,yy,2,6,'#c73952');oval(xx,yy,4,4,'#ed4b68');oval(xx,yy,2,2,gold)
+ el.rewards.push([13,236+(xx-236)*zoom,foot+(yy-155)*zoom,20,19])
+}
+c.restore()
 
 if(spring||fall){
  for(let i=0;i<36;i++){
- const x=(i*83+t*8+6*sin(i+t))%480,y=(i*53+t*10)%176
+ const x=(i*83+t*8+6*sin(i+t))%480,y=(i*53+t*10)%H
  r(x,y,3,2,spring?'#ffb9ce':'#d75c25');r(x+2,y-1,2,1,spring?'#fff1f0':'#ffbe56')
  }}
 if(summer&&!rain){
  for(let i=0;i<18;i++){
- const x=(i*127+9*sin(t+i)+t*3)%480,y=114+30*sin(i*25+t*.65)
+ const x=(i*127+9*sin(t+i)+t*3)%480,y=H-60+30*sin(i*25+t*.65)
  if(night){glow(x,y,8,'#ddff61aa');r(x,y,2,2,'#fffda9')}
  else if(i%3===0){const w=round(abs(sin(t*6+i))*4);r(x-w,y,w,4,'#f57933');r(x+1,y,w,4,'#ffc84e');r(x,y,1,5,dark)}
  }
 }
 if(rain||snow)for(let i=0;i<(rain?220:117);i++){
- let y=(i*23+t*(rain?123:13))%180
+ let y=(i*23+t*(rain?123:13))%(H+4)
  let x=(i*107+480+sin(i+t)*4-(rain?y*.28:0))%480
  if(rain)line(x,y,x-2,y+6,'#c1e5ff99')
  else r(x,y,i%2+1,i%2+1,'#fffdf4')
 }
 }
+

@@ -33,7 +33,7 @@ function dueLabel(iso,done,start){
 let renderedDay
 function refreshDay(){if(renderedDay!==today())render();else stats()}
 function render(){
-renderedDay=today()
+renderedDay=today();updateMemory()
 awards[7][2]=total()||1;if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();worldInfo();paintWorld()
 $('nav').innerHTML=['Квесты 2027','Награды','Итоги 2026'].map((v,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};render()">${v}</button>`).join('')
 let list=goals.map((g,i)=>i).filter(i=>active(goals[i])&&(owner<0||owner===who(i)))
@@ -43,10 +43,15 @@ if(page===0){
 for(let i of list){
 let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
+html+=`<article id="q${i}" class="${date?'done':''}" onclick="if(!event.target.closest('button'))details(${i})"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div class=questInfo role=button tabindex=0 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();details(${i})}"><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+closeDate(date)+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
-for(let [icon,title,min] of awards)html+='<article><span style="font-size:32px">'+(count()>=min?icon:'🔒')+'</span><div><b>'+title+'</b><small>'+Math.min(count(),min)+' / '+min+' квестов</small></div></article>'
+const ordered=Object.keys(save).sort((a,b)=>Date.parse(save[a])-Date.parse(save[b]))
+for(let [icon,title,min] of awards){
+ const id=ordered[min-1]
+ const more=id===undefined?'':'<button onclick="details('+Number(id)+')">Квест · '+closeDate(save[id])+'</button>'
+ html+='<article><span style="font-size:32px">'+(count()>=min?icon:'🔒')+'</span><div><b>'+title+'</b><small>'+Math.min(count(),min)+' / '+min+' квестов</small>'+more+'</div></article>'
+}
 }else for(let j=0;j<3;j++){
 html+='<h3>'+['Запомнилось','Получилось по плану','Осталось в 2026 году'][j]+'</h3>'
 past.forEach((a,i)=>{if(owner>=0&&i!==owner)return
@@ -69,9 +74,10 @@ return true
 async function toggle(id,btn){
 let date=save[id]?null:new Date().toISOString(),lv=Math.floor(xp()/250),box=btn.getBoundingClientRect()
 if(!await sync({id,date}))return
+if(date&&!save[id])return
 if(!date)return flash('Квест снова открыт')
 let a=awards.find(a=>a[2]===count())
-flash('✨ +'+goals[id][2]+' XP'+(lv<Math.floor(xp()/250)?' · Новый уровень!':'')+(a?' · '+a[1]:' · Квест выполнен!'))
+flash('✨ +'+goals[id][2]+' XP'+(lv<Math.floor(xp()/250)?' · Новый уровень!':'')+(a?' · '+a[1]:' · Квест выполнен!')+' · '+closeDate(save[id]))
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let j=0;j<16;j++){
 let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px';f.style.top=box.top+'px';document.body.append(f)
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
@@ -165,4 +171,3 @@ $('#editor').onsubmit=async e=>{
  finally{writing=false;$('#submitQuest').disabled=$('#cancel').disabled=false}
 }
 
-loadGame()

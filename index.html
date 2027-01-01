@@ -14,13 +14,14 @@
 .deadline progress{display:block;margin:6px 0 2px;width:100%;height:7px;border:0;border-radius:6px;background:#e4e5da;overflow:hidden;accent-color:currentColor}
 .deadline progress::-webkit-progress-bar{background:#e4e5da}.deadline progress::-webkit-progress-value{background:currentColor;border-radius:6px}.deadline progress::-moz-progress-bar{background:currentColor}
 .deadline .elapsed{font-weight:500;font-size:12px}
-@media(max-width:700px){#world{width:147%;margin-left:-23.5%}.skyrow{padding:10px 14px;font-size:13px;flex-wrap:wrap}.skyrow button{padding:10px}.skyrow small{font-size:11px}#atlas select{width:100%}}
+@media(max-width:700px){#world{width:100%;margin:0}.skyrow{padding:10px 14px;font-size:13px;flex-wrap:wrap}.skyrow button{padding:10px}.skyrow small{font-size:11px}#atlas select{width:100%}}
 </style>
 <dialog id=atlas aria-label="Предпросмотр мира"><div class=row><h2>Наш мир</h2><button onclick="$('#atlas').close()">Закрыть</button></div>
-<canvas id=sample width=960 height=352></canvas>
+<canvas id=sample width=960 height=608></canvas>
 <div class=row><select id=stage aria-label="Этап строительства"></select><select id=season aria-label="Сезон"><option value="1/snow">Зима · снег</option><option value="4/clear">Весна · сакура</option><option value="7/clear">Лето · поляна</option><option value="10/rain">Осень · дождь</option><option value="12/snow">Декабрь · праздник</option></select><label><input type=checkbox id=night> Ночь</label></div>
 <small>Предпросмотр. Здесь можно посмотреть будущие награды, не меняя прогресс и погоду в игре.</small></dialog>
-<section><div class=panorama><canvas id=world width=960 height=352 aria-label="Наш лагерь у реки"></canvas></div>
+<section><div class=panorama><canvas id=world width=960 height=608 aria-label="Наш лагерь у реки"></canvas></div>
+<p id=sceneTip>Нажмите на награду в мире или на название квеста, чтобы узнать его историю.</p>
 <div class=skyrow><div><b id=weather>Белград · Узнаём погоду…</b><small><a href="https://open-meteo.com/" target="_blank" rel="noopener">Погода от Open-Meteo ↗</a></small></div><div><small>Следующая награда</small><b id=nextPrize></b></div><button onclick="openAtlas()">Наш мир ›</button></div><div class=stats></div></section>
 <nav></nav><div class=flex id=filters></div><button id=newQuest class=on onclick="editQuest()">＋ Новый квест</button><main></main><footer></footer><div id=toast hidden role=status></div>
 </div><style>
@@ -54,4 +55,12 @@ dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
 <small>Изменения видны всем, у кого есть ссылка.</small><small id=notice role=alert></small>
 <div class=row><button type=button id=cancel>Отмена</button><button id=submitQuest class=on>Сохранить</button></div>
 <button type=button id=removeQuest hidden style="color:#9b342a;border-color:#d9aca3;background:#fff5ee;margin-top:16px">Удалить квест</button></form></dialog>
-<script src=weather.js?v=10></script><script src=scene.js?v=9></script><script src=cloud.js?v=7></script><script src=app.js?v=7></script></html>
+<style>
+#memory{padding:24px;max-width:min(92vw,420px);overflow-wrap:anywhere}
+#memory h2{margin:12px 0;font-size:22px}#memoryDate{color:#175f47;font-weight:bold}
+#memoryReward{font-size:15px}#memory button{min-height:44px}article[id^=q]{cursor:pointer}
+article[id^=q]:hover{border-color:#93ab95}.questInfo:focus-visible{outline:2px solid #33765f;outline-offset:3px}
+#sceneTip{margin:0;color:#cee6d7;padding:10px 15px 0;text-align:center;font-size:13px}
+</style>
+<dialog id=memory aria-labelledby=memoryTitle><small id=memoryOwner></small><h2 id=memoryTitle></h2><p id=memoryDate></p><p id=memoryReward></p><button class=on onclick="$('#memory').close()">Закрыть</button></dialog>
+<script src=weather.js?v=11></script><script src=scene.js?v=11></script><script src=cloud.js?v=7></script><script src=app.js?v=11></script><script src=memories.js?v=11></script></html>
