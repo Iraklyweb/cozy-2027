@@ -13,7 +13,7 @@ try{localStorage.removeItem('cozy-2027/device')}catch{}
 try{
 const game=await rpc({},true)
 ;({names,goals,past}=game.content)
-save=game.progress
+trackers=game.trackers||{};save=game.progress
 $('header b').textContent='🌱 '+names.join(' & ')
 $('#loading').hidden=true
 $('#game').hidden=false

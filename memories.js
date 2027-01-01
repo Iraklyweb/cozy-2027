@@ -8,12 +8,13 @@ let inspected=null
 function details(i){
  if(!goals[i]||!active(goals[i]))return
  inspected=i
+ trackPanel(i)
  const d=$('#memory')
  $('#memoryTitle').textContent=goals[i][0]
  $('#memoryOwner').textContent=people()[who(i)]+' · '+goals[i][1]+' · '+goals[i][2]+' XP'
  $('#memoryDate').textContent=save[i]?'Выполнено · '+closeDate(save[i]):'В процессе'
  $('#memoryReward').textContent=prizes[i]?(save[i]?'В вашем мире · ':'Награда · ')+prizes[i]:''
- $('#visit').hidden=!save[i]||!prizes[i]
+ $('#visit').hidden=(!save[i]&&!(i===4&&chestStage()))||!prizes[i]
  $('#visit').textContent=homeItems.has(i)?'Показать в доме':'Показать во дворе'
  if(!d.open)d.showModal()
 }

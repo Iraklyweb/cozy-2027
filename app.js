@@ -60,7 +60,7 @@ if(page===0){
 for(let i of list){
 let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article id="q${i}" class="${date?'done':''}" onclick="if(!event.target.closest('button'))details(${i})"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div class=questInfo role=button tabindex=0 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();details(${i})}"><small>${date?'<span aria-hidden="true">'+completedIcon(i)+'</span> ':''}${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+closeDate(date)+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
+html+=`<article id="q${i}" class="${date?'done':''}" onclick="if(!event.target.closest('button'))details(${i})"><button class=check aria-label="${trackers[i]?'Прогресс':date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':trackers[i]?'＋':''}</button><div class=questInfo role=button tabindex=0 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();details(${i})}"><small>${date?'<span aria-hidden="true">'+completedIcon(i)+'</span> ':''}${people()[who(i)]} · ${cat}</small><b>${title}</b>${meter(trackers[i])}${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+closeDate(date)+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
 const ordered=Object.keys(save).sort((a,b)=>Date.parse(save[a])-Date.parse(save[b]))
@@ -83,12 +83,14 @@ busy=true
 try{
 let next
 const data=await rpc(action)
+if(data.conflict){flash('Квест изменён. Обновите страницу.');return false}
 next=data.progress
-if(JSON.stringify(save)!==JSON.stringify(next)||JSON.stringify(goals)!==JSON.stringify(data.goals)){goals=data.goals;save=next;render()}
+if(JSON.stringify(trackers)!==JSON.stringify(data.trackers)||JSON.stringify(save)!==JSON.stringify(next)||JSON.stringify(goals)!==JSON.stringify(data.goals)){trackers=data.trackers||{};goals=data.goals;save=next;render()}
 return true
 }catch{flash('Не удалось прочитать или сохранить игру. Проверьте доступ.');return false}finally{busy=false}
 }
 async function toggle(id,btn){
+if(trackers[id])return details(id)
 let date=save[id]?null:new Date().toISOString(),lv=Math.floor(xp()/250),box=btn.getBoundingClientRect()
 if(!await sync({id,date}))return
 if(date&&!save[id])return
@@ -99,7 +101,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let j=0;j<16;j++)
 let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px';f.style.top=box.top+'px';document.body.append(f)
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
 }}
-function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save,goals}));a.download='duo2027.json';a.click()}
+function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save,goals,trackers}));a.download='duo2027.json';a.click()}
 function start(){render();setInterval(refreshDay,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDay()});if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
 
 startWorld()
@@ -114,6 +116,7 @@ due.oninput=()=>{$('#clearDue').hidden=!due.value}
 $('#clearDue').onclick=()=>{due.value='';due.oninput()}
 function editQuest(i){
  editing=i
+ setupTrack(i)
  original=goals[i]
  due.value=original?.[5]||""
  due.oninput()
@@ -152,7 +155,7 @@ $('#removeQuest').onclick=async()=>{
  return
  }
  if(result.slot!==editing||!result.goals[editing][4])throw Error()
- save=result.progress
+ trackers=result.trackers||{};save=result.progress
  goals=result.goals
  dlg.close()
  render()
@@ -169,7 +172,8 @@ $('#editor').onsubmit=async e=>{
  if(!title||!cat||/[<>]/.test(title+cat)){note.textContent='Заполните название и категорию без знаков < и >.';return}
  const goal=[title,cat,+$('#points').value,+$('#person').value]
  if(due.value)goal.push(false,due.value)
- const change=original?{goal,id:editing,before:original,clearDeadline:!due.value}:{goal}
+ const change=original?{goal,id:editing,before:original,clearDeadline:!due.value} :{goal}
+ if(!configureTrack(change,note))return
  writing=true
  $('#submitQuest').disabled=$('#cancel').disabled=true
  note.textContent='Сохраняем…'
@@ -177,7 +181,7 @@ $('#editor').onsubmit=async e=>{
  const result=await rpc(change)
  if(result.conflict){note.textContent='Этот квест уже изменили. Закройте форму и откройте обновлённую карточку.';writing=false;await sync();return}
  if(!Number.isInteger(result.slot))throw Error()
- goals=result.goals;save=result.progress
+ goals=result.goals;trackers=result.trackers||{};save=result.progress
  if(owner!==goal[3])owner=-1
  if(!original)status=0
  dlg.close()

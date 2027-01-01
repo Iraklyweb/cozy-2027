@@ -1,0 +1,16 @@
+.completion{display:block;color:#16674f;font-size:13px;font-weight:650;line-height:1.5;margin:9px 0;overflow-wrap:anywhere}
+.completion progress{display:block;width:100%;height:9px;margin-top:5px;border:none;appearance:none;background:#e0e8d8;border-radius:5px;overflow:hidden;accent-color:#268367}
+.completion progress::-webkit-progress-bar{background:#e0e8d8}
+.completion progress::-webkit-progress-value{background:#268367}
+#editor .stepRow,#memory #deposit{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;margin:8px 0;padding:0;box-shadow:none}
+#editor .stepRow>* ,#memory #deposit>*{margin:0;min-width:0}
+#memory #deposit{grid-template-columns:auto minmax(0,1fr)}
+#deposit input,#deposit select{font-size:16px;padding:10px}
+#deposit small,#deposit button{grid-column:1/-1}
+#partial .stepButton{display:flex;align-items:center;text-align:left;width:100%;gap:10px;margin:6px 0;font-size:16px;font-weight:500}
+.stepButton span{border:2px solid #83a795;border-radius:6px;width:23px;height:23px;flex:none;text-align:center}
+.stepButton[aria-pressed=true]{background:#eaf4de;color:#24533e}
+.stepButton[aria-pressed=true] span{background:#23705a;color:white}
+#trackNote{color:#1b644f;font-weight:600}
+#stepFields{margin-bottom:12px}
+#memory[inert] #partial{opacity:.6}

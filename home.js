@@ -26,7 +26,7 @@ rooms.addEventListener('scroll',()=>{
 function roomLinks(){
  const links=$('#roomLinks')
  links.replaceChildren()
- for(const [id,name] of homeItems)if(owned(id)){
+ for(const [id,name] of homeItems)if(owned(id)||(id===4&&chestStage())){
   const b=document.createElement('button')
   b.textContent=name+' ↗'
   b.onclick=()=>details(id)
@@ -208,11 +208,16 @@ function drawHome(sky,inside=document.querySelector("#inside"),owned=id=>!!(save
  r(210,170,9,2,ink);oval(215,161+Math.round(2*sin(t*2)),5,5,honey);r(214,158+sin(t*2)*2,2,6,sun)
  hit(14,214,174,18,18)
  }
- if(owned(4)){
+ const stage=owned(4)?5:inside.id==='inside'?chestStage():0
+ if(stage){
  block(248,191,52,32,wood);block(249,185,50,14,oak);r(250,197,48,4,honey)
  for(let x of [254,289])r(x,187,5,34,honey)
  block(268,196,11,12,honey,1);r(272,200,3,5,ink)
- for(let j=0;j<4;j++){const a=255+j*12,b=180+sin(t*2+j)*3;r(a-3,b,7,1,sun);r(a,b-3,1,7,sun)}
+ for(let j=0;j<stage;j++){
+  const x=253+j*10
+  for(let y=0;y<=j;y++){oval(x,189-y*3,5,2,'#b47125');oval(x,188-y*3,4,1,sun)}
+ }
+ if(stage===5)for(let j=0;j<4;j++){const a=255+j*12,b=180+sin(t*2+j)*3;r(a-3,b,7,1,sun);r(a,b-3,1,7,sun)}
  hit(4,274,204,28,20)
  }
  for(const x of [89,244]){
