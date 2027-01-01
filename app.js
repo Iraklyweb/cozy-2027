@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),key='duo2027-v1',online=location.protocol!=
 let save={},page=0,owner=-1,status=0,timer,busy=false
 const active=g=>!g[4],total=()=>goals.filter(active).length
 const count=()=>Object.keys(save).length,xp=()=>goals.reduce((a,g,i)=>a+(save[i]?g[2]:0),0)
-const awards=[['🌱','Первые шаги',1],['🏡','С новосельем',3],['🔥','Вошли во вкус',5],['🌷','Наш сад',6],['🐟','Пруд у дома',10],['🌉','Экватор',12],['🏘️','Целая деревня',18],['🎆','Мы это сделали!',23]]
+const awards=[['🌱','Первые шаги',1],['🏡','С новосельем',3],['⛵','Парусник',5],['🌷','Оранжерея',6],['🐟','Мельница',10],['🌉','Поезд через реку',12],['🏘️','Замок на холме',18],['🎆','Мы это сделали!',23]]
 function stats(){
 let now=new Date(),p=Math.min(100,Math.max(0,(now-new Date(2027,0,1))/315360000)),n=count(),x=xp(),lv=1+Math.floor(x/250)
 $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
@@ -14,7 +14,7 @@ function today(){
  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
 }
 const dayForms=new Intl.PluralRules('ru')
-function dueLabel(iso,done){
+function dueLabel(iso,done,start){
  if(!iso)return ''
  const end=Date.parse(iso+'T00:00:00Z')
  const days=(end-today())/86400000
@@ -23,13 +23,18 @@ function dueLabel(iso,done){
  const unit=({one:'день',few:'дня',many:'дней'})[form]
  const text=done?'Срок':days<0?'Просрочено на '+n+' '+unit:days===0?'Сегодня':days===1?'Завтра':(form==='one'?'Остался ':'Осталось ')+n+' '+unit
  const style=done?'':days<0?'late':days<=3?'soon':''
- return '<span class="deadline '+style+'">'+text+' · '+date+'</span>'
+ const from=start?new Date(start):new Date(2027,0,1)
+ const begin=Date.UTC(from.getFullYear(),from.getMonth(),from.getDate())
+ const pct=done||days<=0?100:Math.min(99,Math.max(0,Math.round(100*(today()-begin)/Math.max(86400000,end-begin))))
+ const bar='<progress max="100" value="'+pct+'" aria-label="Прошло времени"></progress>'
+ const caption=done?'':('<span class="elapsed">Прошло времени · '+pct+'%</span>')
+ return '<span class="deadline '+style+'">'+text+' · '+date+bar+caption+'</span>'
 }
 let renderedDay
 function refreshDay(){if(renderedDay!==today())render();else stats()}
 function render(){
 renderedDay=today()
-awards[7][2]=total()||1;awards[5][2]=Math.ceil(total()/2)||1;if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();draw($('#world'),count())
+awards[7][2]=total()||1;if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();worldInfo();paintWorld()
 $('nav').innerHTML=['Квесты 2027','Награды','Итоги 2026'].map((v,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};render()">${v}</button>`).join('')
 let list=goals.map((g,i)=>i).filter(i=>active(goals[i])&&(owner<0||owner===who(i)))
 $('#filters').innerHTML=page===1?'<strong>Коллекция наград · '+awards.filter(a=>count()>=a[2]).length+' / 8</strong>': ['Все',...(page===0?people():names)].map((v,i)=>`<button class="${owner===i-1?'on':''}" onclick="owner=${i-1};render()">${v}</button>`).join('')+(page?'':`<strong>${list.filter(i=>save[i]).length} из ${list.length}</strong><select aria-label="Статус" onchange="status=+this.value;render()">${['Все квесты','В процессе','Готово'].map((v,i)=>'<option value="'+i+'" '+(i===status?'selected':'')+'>'+v+'</option>').join('')}</select>`)
@@ -38,7 +43,7 @@ if(page===0){
 for(let i of list){
 let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date)}${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
+html+=`<article id="q${i}" class="${date?'done':''}"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+new Date(date).toLocaleDateString('ru')+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
 for(let [icon,title,min] of awards)html+='<article><span style="font-size:32px">'+(count()>=min?icon:'🔒')+'</span><div><b>'+title+'</b><small>'+Math.min(count(),min)+' / '+min+' квестов</small></div></article>'
@@ -74,7 +79,7 @@ f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random
 function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save,goals}));a.download='duo2027.json';a.click()}
 function start(){render();setInterval(refreshDay,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDay()});if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
 
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)draw($('#world'),count())},220)
+startWorld()
 }
 const who=i=>goals[i][3]??Number(i>=10)
 const people=()=>[...names,'Вместе']
