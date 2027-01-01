@@ -32,7 +32,7 @@ if(n>=6)for(let i=0;i<13;i++){r(113+i*5,113,1,9,'green');r(112+i*5,112,4,4,i%2?'
 if(n>=10)for(let j=-8;j<=8;j++)r(80-4*Math.sqrt(66-j*j),122+j,8*Math.sqrt(66-j*j),1,'#53bcca')
 if(n>=12)for(let i=0;i<10;i++)r(53+i*6,118,5,7,'#a56a49')
 if(n>=18)for(let x of [35,405,436]){r(x,89,23,17,'#ffd891');for(let i=0;i<16;i++)r(x+11-i,74+i,i*2,1,'#bc5247');r(x+8,94,6,12,'#693740')}
-if(n===goals.length)for(let i=0;i<200;i++)r(R()*480,R()*60,2,2,['gold','white','pink'][i%3])
+if(n>0&&n===total())for(let i=0;i<200;i++)r(R()*480,R()*60,2,2,['gold','white','pink'][i%3])
 function sprite(x,y,rows,p){rows.split('/').forEach((line,j)=>[...line].forEach((v,i)=>{if(p[v])r(x+i*2,y+j*2,2,2,p[v])}))}
 for(let i=0;i<2;i++){
 let x=187+i*31

@@ -1,17 +1,18 @@
 const $=s=>document.querySelector(s),key='duo2027-v1',online=location.protocol!=='file:',api='./save'
 let save={},page=0,owner=-1,status=0,timer,busy=false
+const active=g=>!g[4],total=()=>goals.filter(active).length
 const count=()=>Object.keys(save).length,xp=()=>goals.reduce((a,g,i)=>a+(save[i]?g[2]:0),0)
 const awards=[['🌱','Первые шаги',1],['🏡','С новосельем',3],['🔥','Вошли во вкус',5],['🌷','Наш сад',6],['🐟','Пруд у дома',10],['🌉','Экватор',12],['🏘️','Целая деревня',18],['🎆','Мы это сделали!',23]]
 function stats(){
 let now=new Date(),p=Math.min(100,Math.max(0,(now-new Date(2027,0,1))/315360000)),n=count(),x=xp(),lv=1+Math.floor(x/250)
 $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
-$('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / '+goals.length+' · '+Math.round(n/goals.length*100)+'%',100*n/goals.length,'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
+$('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / '+total()+' · '+Math.round(n/(total()||1)*100)+'%',100*n/(total()||1),'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
 $('footer').innerHTML='До конца 2027 года осталось дней — '+Math.ceil((100-p)*3.65)+' · '+(online?'Общая игра в облаке':'Сохранение только в этом браузере')+'<br><br><button onclick="backup()">Скачать прогресс</button>'
 }
 function render(){
-awards[7][2]=goals.length;awards[5][2]=Math.ceil(goals.length/2);if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();draw($('#world'),count())
+awards[7][2]=total()||1;awards[5][2]=Math.ceil(total()/2)||1;if(page===2&&owner===2)owner=-1;$('#newQuest').hidden=page!==0;stats();draw($('#world'),count())
 $('nav').innerHTML=['Квесты 2027','Награды','Итоги 2026'].map((v,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};render()">${v}</button>`).join('')
-let list=goals.map((g,i)=>i).filter(i=>owner<0||owner===who(i))
+let list=goals.map((g,i)=>i).filter(i=>active(goals[i])&&(owner<0||owner===who(i)))
 $('#filters').innerHTML=page===1?'<strong>Коллекция наград · '+awards.filter(a=>count()>=a[2]).length+' / 8</strong>': ['Все',...(page===0?people():names)].map((v,i)=>`<button class="${owner===i-1?'on':''}" onclick="owner=${i-1};render()">${v}</button>`).join('')+(page?'':`<strong>${list.filter(i=>save[i]).length} из ${list.length}</strong><select aria-label="Статус" onchange="status=+this.value;render()">${['Все квесты','В процессе','Готово'].map((v,i)=>'<option value="'+i+'" '+(i===status?'selected':'')+'>'+v+'</option>').join('')}</select>`)
 let html=''
 if(page===0){
@@ -60,16 +61,18 @@ const who=i=>goals[i][3]??Number(i>=10)
 const people=()=>[...names,'Вместе']
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const dlg=$('#questDialog')
-let editing,original,writing=false
+let completed,editing,original,writing=false
 function editQuest(i){
  editing=i
  original=goals[i]
+ completed=save[i]??null
+ $('#removeQuest').hidden=!original
  const [title,cat,pts]=original||['','',50]
  $('#heading').textContent=original?'Изменить квест':'Новый квест'
  $('#questTitle').value=title
  $('#person').replaceChildren(...people().map((p,k)=>new Option(p,k)))
  $('#person').value=original?who(i):owner<0?2:owner
- $('#categories').replaceChildren(...[...new Set(goals.map(g=>g[1]))].map(c=>new Option(c,c)))
+ $('#categories').replaceChildren(...[...new Set(goals.filter(active).map(g=>g[1]))].map(c=>new Option(c,c)))
  $('#category').value=cat
  $('#points').value=pts
  $('#notice').textContent=''
@@ -78,6 +81,33 @@ function editQuest(i){
  $('#questTitle').focus()
 }
 $('#cancel').onclick=()=>dlg.close()
+$('#removeQuest').onclick=async()=>{
+ if(!original||writing)return
+ const note=$('#notice')
+ if(busy){note.textContent='Идёт обновление. Повторите через секунду.';return}
+ if(!confirm('Удалить квест «'+original[0]+'»?\n\nОн исчезнет у всех.'+(completed?' Начисленные за него '+original[2]+' XP будут сняты.':'')))return
+ writing=true
+ const controls=dlg.querySelectorAll('button')
+ controls.forEach(b=>b.disabled=true)
+ note.textContent='Удаляем…'
+ try{
+ const result=await rpc({id:editing,remove:true,confirmed:true,before:original,completed})
+ if(result.conflict){
+ dlg.close()
+ writing=false
+ await sync()
+ flash('Квест уже изменён или удалён. Проверьте список.')
+ return
+ }
+ if(result.slot!==editing||!result.goals[editing][4])throw Error()
+ save=result.progress
+ goals=result.goals
+ dlg.close()
+ render()
+ flash('Квест удалён')
+ }catch{note.textContent='Удаление не подтверждено. Проверьте соединение и список.'}
+ finally{writing=false;controls.forEach(b=>b.disabled=false)}
+}
 dlg.oncancel=e=>{if(writing)e.preventDefault()}
 $('#editor').onsubmit=async e=>{
  e.preventDefault()
