@@ -1,6 +1,11 @@
+const duoArt=new Image()
+duoArt.onload=()=>{if(typeof goals!=='undefined'&&goals)paintWorld()}
+duoArt.src='./duo.png'
 // Pixel landscape. The calendar and the preview share one renderer.
 function draw(el,n,env=conditions()){
 const c=el.getContext('2d'),{month,night,kind}=env
+const scale=el.width/480
+c.setTransform(scale,0,0,scale,0,0)
 const winter=month===12||month<3,spring=month>=3&&month<6,summer=month>=6&&month<9,fall=month>=9&&month<12
 const rain=['rain','storm'].includes(kind),snow=kind==='snow'||(winter&&kind==='offline')
 const grey=rain||snow||kind==='cloud'||kind==='fog'
@@ -181,21 +186,28 @@ if(n>=1){
  for(let i=0;i<8;i++)r(153+sin(t+i)*9,142-(i*6+t*12)%23,1,2,gold)
 }
 function sprite(x,y,rows,p,s=2){rows.split('/').forEach((row,j)=>[...row].forEach((a,i)=>{if(p[a])r(x+i*s,y+j*s,s,s,p[a])}))}
-for(let i=0;i<2;i++){
- const x=176+i*75,bob=round(sin(t*2+i))
- oval(x+18,152,21,4,'#36476366')
- const palette={d:'#362840',h:i?'#974537':'#502e32',H:i?'#d47a41':'#76453e',s:'#ffd3a1',p:'#ed927c',b:i?'#cf3c64':'#3866ac',B:i?'#fa7991':'#6aa9df',w:'#fff3cf',g:'#ffcb50',l:'#403654'}
- const head=i?'.....ddddddd..../...ddhhhhhhhdd../..dhHHHHhhhhhhdd./.dhHHhhhhhhhhhhhd/.dhHhhhhhsshhhhhd/.dhhhhssssspshhhd/.dhhhssssssssshhd/.dhhssddsssddsshd/.dhhssdwsssdws shd/.dhhssppssssp pshd/.dhhhssssppssshhd/.dhhhhp sssssphhhd/.dhhhhdpppppdhhhd/.dhhhdbwwwwwbdhhd': '....ddd.dddd..../..ddhHhdhHHhdd../.dHhhhHhhhhhHhd./dhhhHHhhHhhhhhhd/dhhhhhsshhhshhhd/.dhhhssssssssshd/.dhhsssssssssshd/.dhs sddsssddsshd/.dpssdwsssdwsspd/.dgssppsss s ppsgd/..dsssssppssssd./...dppssss sspd../....ddpppppdd.../....dbwwwwwbd...'
- sprite(x,88+bob,head.replaceAll(' ',''),palette)
- sprite(x,115,'...dbBBbwwwbBBd../..dbBBbbbwbbbBbd./..dbBbbbbwbbbbbd./..dbBbbbbwbbbbbd./..dbbbbbbgbbbbbd./..dbbbbbbwbbbbbd./..dwwbbb bwbbbwwd./..dssbbbbbbbbssd./..dssddddddddssd./...ddllllldlldd../....dllllldlld.../....dllllldlld.../....dllllldlld.../....dllllldlld.../....dddddddddd.../...dhhhd..dhhhd../...dhhhd..dhhhd../...dwwwd..dwwwd..'.replaceAll(' ',''),palette)
- if(i){r(x+9,98+bob,7,3,'#fdd35c');r(x+11,96+bob,3,7,'#ffab54')}
+if(duoArt.naturalWidth){
+ c.save()
+ c.imageSmoothingEnabled=true
+ c.imageSmoothingQuality='high'
+ for(let i=0;i<2;i++){
+  const x=i?268:202
+  oval(x,155,22,4,'#25314666')
+  c.drawImage(duoArt,i?627:0,0,627,1254,x-(i?24:36),35,60,120)
+ }
+ c.restore()
 }
+c.save()
+c.translate(235,159)
+c.scale(.68,.68)
+c.translate(-235,-161)
 const dog={k:'#262536',d:'#454457',m:'#727586',s:'#aeb4bd',w:'#f6f1e6',g:'#ffcb50',r:'#c74435'}
 oval(235,161,31,4,'#38496760')
 line(251,146,260,137+sin(t*6)*3,dog.k,4)
 sprite(217,137,'..kkkkkkkkkkkkkkkkk../.kmmmmmmmmmmmmmmmdk../kmmssssmmmmmmmmmmdk../krgggrdddddddddddk../krrrrrdddddddddddk../.kmmmssssssssssmmk../.kmmkkmmmmmmkkkmmk../.kssk.ksskk..kkssk../.kswk.kssk...kkswk../.kwwk.kwwk...kkwwk../kwwwkkwwwk..kkwwwk../kkkkkkkkkk..kkkkkk..',dog)
 sprite(205,117+round(sin(t*2)),'..kkk...kkkkkk...kkk../.kdddkksmmmmmmkkdddk./kdddmmsmmmmmmmmsmdddk/kddkmmmmmmmmmmmmmkddk/kddkmwwwwmmmmwwwwmkdk/.kkkwwwwwsssswwwwwkk./...kwskkksssskkkswk../...kmmkwkssssk w kmmk../...kdmmsswwwwssmmdk../...kdmwwwkkkkwwwmdk../..kswwwwwkkkkwwwwwsk./..kwwwswsskksswswwwk./...kwsswwwddwwwsswk../...kskkwwwwwwwwkksk../....k..kwswwswk..k.../.......kswwwwsk....../........kwsswk......./.........kkkk........'.replaceAll(' ',''),dog)
 r(225,151,4,4,gold)
+c.restore()
 if(spring||fall){
  for(let i=0;i<36;i++){
  const x=(i*83+t*8+6*sin(i+t))%480,y=(i*53+t*10)%176
