@@ -48,10 +48,12 @@ function paintWorld(){
  }else{
  const sky=conditions()
  if(sky.month===12)sky.kind='snow'
- draw($('#world'),count(),sky)
+ if(inHouse){drawHome(sky);markObject(inside)}
+ else{draw($('#world'),count(),sky);markObject(world)}
  }
 }
 function worldInfo(){
+ roomLinks();if(!inHouse)drawHome(conditions());else draw(world,count())
  const next=milestones().find(([n])=>n>count())
  $('#nextPrize').previousElementSibling.textContent=next?'Следующая награда':'Наш мир'
  $('#nextPrize').textContent=next?next[1]+' · '+count()+' / '+next[0]:total()?'Все локации открыты':'Создайте первый квест'
@@ -79,7 +81,7 @@ function startWorld(){
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting})
  let visible=true
- observer.observe($('#world'))
+ observer.observe(rooms)
  let last=0
  function frame(now){
   if(!motion.matches&&!document.hidden&&($('#atlas').open||visible)&&now-last>=40){
@@ -90,3 +92,4 @@ function startWorld(){
  }
  requestAnimationFrame(frame)
 }
+

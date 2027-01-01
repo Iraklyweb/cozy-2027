@@ -20,8 +20,19 @@
 <canvas id=sample width=960 height=608></canvas>
 <div class=row><select id=stage aria-label="Этап строительства"></select><select id=season aria-label="Сезон"><option value="1/snow">Зима · снег</option><option value="4/clear">Весна · сакура</option><option value="7/clear">Лето · поляна</option><option value="10/rain">Осень · дождь</option><option value="12/snow">Декабрь · праздник</option></select><label><input type=checkbox id=night> Ночь</label></div>
 <small>Предпросмотр. Здесь можно посмотреть будущие награды, не меняя прогресс и погоду в игре.</small></dialog>
-<section><div class=panorama><canvas id=world width=960 height=608 aria-label="Наш лагерь у реки"></canvas></div>
-<p id=sceneTip>Нажмите на награду в мире или на название квеста, чтобы узнать его историю.</p>
+<style>
+#roomsBar{display:flex;gap:4px;padding:6px;background:#203c3c}
+#roomsBar button{flex:1;background:transparent;color:#d6ebe4;border:0;min-height:43px;font-size:16px}
+#roomsBar button[aria-pressed=true]{background:#ffe399;color:#243c38}
+.panorama{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+.panorama::-webkit-scrollbar{display:none}
+.panorama canvas{flex:0 0 100%;min-width:100%;width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer}
+#roomLinks{display:flex;flex-wrap:wrap;justify-content:center;padding:8px 8px 0;gap:6px;font-size:13px}
+#roomLinks button{background:#31534f;color:#fff7de;border:1px solid #60837b;min-height:40px;padding:6px 10px}
+#memory #visit{background:#ffe399;border:none;margin:4px 6px 4px 0}
+</style>
+<section><div id=roomsBar role=group aria-label="Место"><button id=yardTab aria-pressed=true onclick="goRoom(false)">🌳 Двор</button><button id=homeTab aria-pressed=false onclick="goRoom(true)">🏡 Дом</button></div><div class=panorama><canvas id=world width=960 height=608 aria-label="Наш лагерь у реки"></canvas><canvas id=inside width=1194 height=756 aria-label="Интерьер дома и награды"></canvas></div><div id=roomLinks hidden></div>
+<p id=sceneTip>Нажмите на дом или смахните влево, чтобы войти.</p>
 <div class=skyrow><div><b id=weather>Белград · Узнаём погоду…</b><small><a href="https://open-meteo.com/" target="_blank" rel="noopener">Погода от Open-Meteo ↗</a></small></div><div><small>Следующая награда</small><b id=nextPrize></b></div><button onclick="openAtlas()">Наш мир ›</button></div><div class=stats></div></section>
 <nav></nav><div class=flex id=filters></div><button id=newQuest class=on onclick="editQuest()">＋ Новый квест</button><main></main><footer></footer><div id=toast hidden role=status></div>
 </div><style>
@@ -63,5 +74,5 @@ dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
 article[id^=q]:hover{border-color:#93ab95}.questInfo:focus-visible{outline:2px solid #33765f;outline-offset:3px}
 #sceneTip{margin:0;color:#cee6d7;padding:10px 15px 0;text-align:center;font-size:13px}
 </style>
-<dialog id=memory aria-labelledby=memoryTitle><small id=memoryOwner></small><h2 id=memoryTitle></h2><p id=memoryDate></p><p id=memoryReward></p><button class=on onclick="$('#memory').close()">Закрыть</button></dialog>
-<script src=weather.js?v=11></script><script src=scene.js?v=11></script><script src=cloud.js?v=7></script><script src=app.js?v=12></script><script src=memories.js?v=11></script></html>
+<dialog id=memory aria-labelledby=memoryTitle><small id=memoryOwner></small><h2 id=memoryTitle></h2><p id=memoryDate></p><p id=memoryReward></p><button id=visit hidden onclick="visitReward()"></button><button class=on onclick="$('#memory').close()">Закрыть</button></dialog>
+<script src=weather.js?v=13></script><script src=scene.js?v=13></script><script src=cloud.js?v=7></script><script src=app.js?v=13></script><script src=home.js?v=13></script><script src=memories.js?v=13></script></html>

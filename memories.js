@@ -13,6 +13,8 @@ function details(i){
  $('#memoryOwner').textContent=people()[who(i)]+' · '+goals[i][1]+' · '+goals[i][2]+' XP'
  $('#memoryDate').textContent=save[i]?'Выполнено · '+closeDate(save[i]):'В процессе'
  $('#memoryReward').textContent=prizes[i]?(save[i]?'В вашем мире · ':'Награда · ')+prizes[i]:''
+ $('#visit').hidden=!save[i]||!prizes[i]
+ $('#visit').textContent=homeItems.has(i)?'Показать в доме':'Показать во дворе'
  if(!d.open)d.showModal()
 }
 function updateMemory(){
@@ -27,12 +29,18 @@ function locateReward(e){
  return hits[0]?.d<=1.14?hits[0].id:null
 }
 const world=$('#world')
-world.addEventListener('click',e=>{const id=locateReward(e);if(id!==null)details(id)})
-world.addEventListener('pointermove',e=>{const id=locateReward(e);world.style.cursor=id===null?'default':'pointer';world.title=id===null?'':prizes[id]})
+function doorway(e){
+ const b=world.getBoundingClientRect(),x=480*(e.clientX-b.left)/b.width,y=world.height/2*(e.clientY-b.top)/b.height
+ return x>=184&&x<=327&&y>=76&&y<=161
+}
+world.addEventListener('click',e=>{const id=locateReward(e);if(id!==null)details(id);else if(doorway(e))goRoom(true)})
+world.addEventListener('pointermove',e=>{const id=locateReward(e);world.style.cursor=id===null&&!doorway(e)?'default':'pointer';world.title=id===null?(doorway(e)?'Войти в дом':''):prizes[id]})
 function sizeWorld(){
  const height=matchMedia('(max-width:700px)').matches?756:608
+ const pixels=height===756?960:1194
+ if(inside.width!==pixels)inside.width=pixels
  for(const el of [world,$('#sample')])if(el.height!==height)el.height=height
- if(typeof goals!=='undefined'&&goals)paintWorld()
+ if(typeof goals!=='undefined'&&goals){rooms.scrollLeft=inHouse?rooms.clientWidth:0;paintWorld();if(!inHouse)drawHome(conditions());else draw(world,count())}
 }
 window.addEventListener('resize',sizeWorld)
 sizeWorld()
@@ -51,14 +59,12 @@ function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cr
  }
  function post(x,y,h){r(x,y,4,h,dark);r(x,y,2,h,'#cb8461')}
  function table(w){post(-w,3,13);post(w-4,3,13);r(-w,0,w*2,5,dark);r(-w,0,w*2,2,'#e09152')}
- function coin(x,y){oval(x,y,4,4,'#c77b32');oval(x,y-1,3,3,'#ffdd63');r(x-1,y-3,1,3,white)}
  function flower(x,y,k){r(x,y,2,10,pine);r(x-3,y+5,4,2,teal);oval(x,y,4,3,k);r(x-1,y-1,3,3,gold)}
  function board(x,y,w,h){r(x,y,w,h,dark);r(x+2,y+2,w-4,h-4,cream)}
  function heart(x,y){
  for(let j=0;j<6;j++)r(x-5+j,y+j,11-j*2,1,red)
  oval(x-3,y-1,2,2,red);oval(x+3,y-1,2,2,red)
  }
- function books(){for(let j=0;j<6;j++) {const h=9+j%3*2;r(-12+j*4,5-h,4,h,[teal,red,gold,blue][j%4]);r(-11+j*4,1,2,2,white)}r(-15,5,30,3,wood)}
  function pup(x,y,k){
  const bounce=Math.round(Math.sin(t*3+x)*2)
  r(x-6,y-7,14,6,k);r(x-6,y-2,3,5,ink);r(x+4,y-2,3,5,ink)
@@ -89,13 +95,13 @@ function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cr
   if(night)glow(x+2,row(176)-24,23,'#ffc249e0')
  }
  for(const [i,x,y] of [[6,117,188],[4,44,202],[11,374,194],[14,439,196],[10,408,253],[18,46,237],[20,98,283],[12,339,284],[22,441,286]]){
-  if(got(i))continue
+  if(!homeItems.has(i)&&got(i))continue
   shrub(x,row(y),9)
   if(!winter)for(let j=0;j<4;j++)flower(x-24+j*5,row(y)-7+Math.sin(j)*4,j%2?white:pink)
  }
- // A single cutaway cottage with space for small personal objects.
+ // The front door leads to the full-size interior.
  const loft=got(5)
- const house=n>=3||[0,1,3,5,8,16,17,19].some(got)
+ const house=n>=3||[...homeItems.keys(),5,16].some(got)
  if(house){
  oval(254,158,90,8,'#36284945')
  const top=loft?66:88
@@ -111,11 +117,15 @@ function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cr
  if(j>3)for(let x=192+j;x<319-j;x+=12)r(x,top-j,6,1,'#e9774b')
  if(winter&&j>18)r(256-w,top-j,w*2,1,'#fff6db')
  }
- for(const x of [200,234,268,302]){
- windowAt(x,96);if(night)glow(x+4,101,18,'#ffcf5988')
+ for(let x of [203,282]){
+  board(x,101,26,33);r(x+3,104,20,27,night?'#ffbd60':'#8cced6')
+  r(x+11,103,3,30,wood);r(x+2,115,22,3,wood);r(x-3,133,32,4,dark)
+  if(night)glow(x+12,117,22,'#ffcb653d')
  }
- r(235,137,45,13,red);r(232,142,51,8,'#9e4252');r(237,139,39,6,pink)
- for(let x of [238,270])r(x,136,6,6,cream)
+ board(239,105,34,51);r(242,108,28,47,teal);r(246,112,20,19,pine)
+ r(247,114,18,14,night?gold:'#ace2d9');r(255,112,2,18,wood);r(246,120,20,2,wood)
+ r(263,137,4,4,gold);r(236,153,40,5,wood)
+ r(233,101,46,6,dark);r(230,97,52,5,wood)
  r(182,157,148,4,dark)
  if(loft)item(5,255,77,54,12,()=>{for(let x=-44;x<=44;x+=22)windowAt(x-4,-10)
  r(-56,5,112,4,dark);for(let x=-55;x<=55;x+=10)post(x,-3,10);r(-56,-5,112,3,wood)})
@@ -124,23 +134,23 @@ function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cr
  line(251,97,191,155,cream,2);line(251,97,310,155,cream,2)
  r(250,82,2,17,dark);r(252,82,14,7,red)
  }
- item(0,205,136,18,16,()=>{table(15);board(-11,-13,22,14);r(-9,-11,18,10,blue);r(-6,-8,8,2,white);r(-13,0,26,2,ink);r(10,-6,5,6,white)})
- item(1,207,109,17,15,()=>{board(-16,-16,32,29);books();r(-13,9,26,2,wood)})
+
+
  item(2,173,89,15,23,()=>{post(-9,-10,62);for(let i=0;i<3;i++)r(-5,-10+6*i,22,6,[red,blue,white][i]);r(-2,-4,4,7,white)})
- item(3,240,106,16,15,()=>{board(-15,-12,30,23);r(-13,-10,26,19,'#a4d6d9');oval(-4,0,7,6,'#89aa61');oval(3,-3,4,5,'#89aa61');oval(4,3,3,3,red)})
- item(17,275,106,16,15,()=>{board(-14,-13,28,26);books()})
- item(8,307,106,16,15,()=>{r(-7,10,15,3,dark);r(-1,5,3,7,wood);oval(0,-2,11,11,ink);oval(0,-2,9,9,blue);oval(-4,-4,4,5,'#90cd6b');oval(4,1,3,4,'#90cd6b')})
- item(19,307,137,17,15,()=>{board(-14,-13,28,28);r(-11,-10,22,22,wood);r(-2,-11,2,24,cream);for(let x of [-7,5]){r(x-3,-6,7,12,x<0?pink:teal);r(x-5,-6,11,4,x<0?pink:teal)}})
+
+
+
+
  item(16,354,151,24,18,()=>{r(-27,3,55,7,dark);for(let x=-21;x<25;x+=11){post(x,-8,13);flower(x,-15,pink)}r(-26,-5,54,4,wood)})
  item(15,423,143,28,23,()=>{roof(0,-7,32,19);post(-24,-6,23);post(20,-6,23);r(-28,15,56,4,dark);r(-19,4,38,5,wood);heart(0,-3)})
  item(9,49,138,40,20,()=>{oval(0,5,38,14,'#ffe0a2');post(-14,-13,24);for(let j=0;j<12;j++)r(-14-j*1.4,-22+j,3+j*3,2,j%4?red:white)
  line(-3,-2,7,9,blue,4);r(7,9,21,4,white)})
- item(4,54,row(188),27,23,()=>{board(-21,-9,42,24);r(-19,-7,38,20,wood);r(-21,-2,42,4,gold);r(-4,-4,8,9,gold);for(let i=-15;i<=15;i+=6)coin(i,-11-5*Math.cos(i));star(12,-18+Math.sin(t*3)*2,white)})
+
  item(6,123,row(186),24,22,()=>{post(-20,-17,36);post(16,-17,36);r(-22,-19,44,5,blue);for(let x of [-10,9]){r(x,-15,2,10,dark);oval(x,-3,4,4,gold);oval(x,-3,2,2,ink)}})
  item(18,57,row(230),34,17,()=>{r(-28,-7,56,17,pink);r(-27,-5,55,2,red);oval(-27,1,5,9,red);r(16,-13,6,18,teal);r(17,-15,4,3,white)})
  item(20,82,row(275),39,22,()=>{for(let x of [-26,22])post(x,-10,26);for(let y of [-10,-4,4])r(-31,y,62,5,wood);heart(0,-19+Math.sin(t))})
  item(11,364,row(190),23,21,()=>{post(-16,0,20);post(12,0,20);board(-21,-17,42,29);r(-18,-14,36,23,pine);for(let i=0;i<3;i++)r(-13,-10+i*6,25-i*5,2,white)})
- item(14,429,row(190),24,20,()=>{oval(0,0,16,11,pink);r(-19,-3,8,6,'#de6580');r(-10,-5,2,2,ink);r(-8,-13,6,6,pink);r(-10,8,4,6,red);r(7,8,4,6,red);coin(1,-17+Math.sin(t)*2)})
+
  item(10,395,row(239),42,24,()=>{
   for(let x of [-22,14]){r(x-6,-10,13,17,x<0?blue:red);oval(x,-17,7,8,'#f0b48d');r(x-7,-24,15,6,dark);r(x-4,-17,2,2,ink);r(x+3,-17,2,2,ink);r(x-1,-13,3,1,red);r(x-5,6,4,8,ink);r(x+2,6,4,8,ink)}
   pup(-29,17,dark);pup(2,18,'#9ca9b1');pup(35,16,cream)

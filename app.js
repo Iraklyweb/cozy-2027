@@ -94,7 +94,7 @@ if(!await sync({id,date}))return
 if(date&&!save[id])return
 if(!date)return flash('Квест снова открыт')
 let a=awards.find(a=>a[2]===count())
-flash('✨ +'+goals[id][2]+' XP'+(lv<Math.floor(xp()/250)?' · Новый уровень!':'')+(a?' · '+a[1]:' · Квест выполнен!')+' · '+closeDate(save[id]))
+flash('✨ +'+goals[id][2]+' XP'+(lv<Math.floor(xp()/250)?' · Новый уровень!':'')+(prizes[id]?' · '+prizes[id]+(homeItems.has(id)?' в доме':''):a?' · '+a[1]:' · Квест выполнен!')+' · '+closeDate(save[id]))
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let j=0;j<16;j++){
 let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px';f.style.top=box.top+'px';document.body.append(f)
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
