@@ -1,3 +1,20 @@
+// Archive entries are stored in a fixed order by person and section.
+const archiveIcons=[
+ [
+  ['🔑','🐞','🏙️','⛵','🎂','💼','👨‍🏫','👨‍🦱','💎','🧳','🗺️','🤝','🌍','🧑‍💻'],
+  ['🐞','💼','🔑','👨‍🦱','✈️','🦷'],
+  ['🌍','💰','🏦','🏋️']
+ ],
+ [
+  ['✂️','🥉','📦','🎤','🍓','🐶','🐬','💆‍♀️','🐕‍🦺','✏️','🎓','🎉','🧳','💼','🗺️','🫶'],
+  ['🏠','🏆','🐶','💼'],[]
+ ]
+]
+const goalIcons=['💻','📚','🪪','🛂','💰','🏠','🏋️','🦷','🌍','🏖️','🐕','👩‍🏫','🐕‍🦺','🏅','💶','🪪','🏠','📚','🏋️','👗','🧠','⌚','✂️']
+function completedIcon(i){
+ const byCategory={Карьера:'💼',Развитие:'📚',Документы:'📄',Финансы:'💰',Дом:'🏠',Здоровье:'❤️',Поездки:'✈️',Стиль:'👗',Спорт:'🏋️',Путешествия:'🌍'}
+ return goalIcons[i]||(Object.hasOwn(byCategory,goals[i][1])?byCategory[goals[i][1]]:'🎯')
+}
 const $=s=>document.querySelector(s),key='duo2027-v1',online=location.protocol!=='file:',api='./save'
 let save={},page=0,owner=-1,status=0,timer,busy=false
 const active=g=>!g[4],total=()=>goals.filter(active).length
@@ -43,7 +60,7 @@ if(page===0){
 for(let i of list){
 let [title,cat,pts]=goals[i],date=save[i];title=safe(title);cat=safe(cat)
 if(status&&status!==1+Number(!!date))continue
-html+=`<article id="q${i}" class="${date?'done':''}" onclick="if(!event.target.closest('button'))details(${i})"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div class=questInfo role=button tabindex=0 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();details(${i})}"><small>${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+closeDate(date)+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
+html+=`<article id="q${i}" class="${date?'done':''}" onclick="if(!event.target.closest('button'))details(${i})"><button class=check aria-label="${date?'Отменить':'Завершить'} · ${title}" aria-pressed="${!!date}" onclick="toggle(${i},this)">${date?'✓':''}</button><div class=questInfo role=button tabindex=0 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();details(${i})}"><small>${date?'<span aria-hidden="true">'+completedIcon(i)+'</span> ':''}${people()[who(i)]} · ${cat}</small><b>${title}</b>${dueLabel(goals[i][5],date,starts[i])}${date?'<small>Готово · '+closeDate(date)+'</small>':''}</div><div class=tools><em title="${({25:'Необычный',50:'Редкий',100:'Эпический',250:'Легендарный'})[pts]}">+${pts} XP</em><button class=edit aria-label="Изменить · ${title}" onclick="editQuest(${i})">✎ Править</button></div></article>`
 }
 }else if(page===1){
 const ordered=Object.keys(save).sort((a,b)=>Date.parse(save[a])-Date.parse(save[b]))
@@ -55,7 +72,7 @@ for(let [icon,title,min] of awards){
 }else for(let j=0;j<3;j++){
 html+='<h3>'+['Запомнилось','Получилось по плану','Осталось в 2026 году'][j]+'</h3>'
 past.forEach((a,i)=>{if(owner>=0&&i!==owner)return
-html+='<article style="align-items:start"><div><b>'+names[i]+' · '+a[j].length+'</b>'+(a[j].length?a[j].map((v,k)=>'<p>'+[["🏅","🌟","🏆","💫"][k%4],"✅","☁️"][j]+' '+v+'</p>').join(''):'<p>Нет записей</p>')+'</div></article>'})
+html+='<article style="align-items:start"><div><b>'+names[i]+' · '+a[j].length+'</b>'+(a[j].length?a[j].map((v,k)=>'<p class="archiveLine"><span aria-hidden="true">'+(archiveIcons[i][j][k]||'📌')+'</span><span>'+safe(v)+'</span></p>').join(''):'<p>Нет записей</p>')+'</div></article>'})
 }
 $('main').innerHTML=html||'<p>Здесь пока нет квестов</p>'
 }

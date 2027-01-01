@@ -56,6 +56,7 @@ dialog::backdrop{background:#122e30aa}body:has(dialog[open]){overflow:hidden}
 <div class=row><button type=button id=cancel>Отмена</button><button id=submitQuest class=on>Сохранить</button></div>
 <button type=button id=removeQuest hidden style="color:#9b342a;border-color:#d9aca3;background:#fff5ee;margin-top:16px">Удалить квест</button></form></dialog>
 <style>
+.archiveLine{display:grid;grid-template-columns:1.65em 1fr;align-items:start;gap:8px;line-height:1.45;margin:14px 0}.archiveLine span:first-child{text-align:center;font-size:20px;line-height:1.2}.archiveLine span:last-child{min-width:0}
 #memory{padding:24px;max-width:min(92vw,420px);overflow-wrap:anywhere}
 #memory h2{margin:12px 0;font-size:22px}#memoryDate{color:#175f47;font-weight:bold}
 #memoryReward{font-size:15px}#memory button{min-height:44px}article[id^=q]{cursor:pointer}
@@ -63,4 +64,4 @@ article[id^=q]:hover{border-color:#93ab95}.questInfo:focus-visible{outline:2px s
 #sceneTip{margin:0;color:#cee6d7;padding:10px 15px 0;text-align:center;font-size:13px}
 </style>
 <dialog id=memory aria-labelledby=memoryTitle><small id=memoryOwner></small><h2 id=memoryTitle></h2><p id=memoryDate></p><p id=memoryReward></p><button class=on onclick="$('#memory').close()">Закрыть</button></dialog>
-<script src=weather.js?v=11></script><script src=scene.js?v=11></script><script src=cloud.js?v=7></script><script src=app.js?v=11></script><script src=memories.js?v=11></script></html>
+<script src=weather.js?v=11></script><script src=scene.js?v=11></script><script src=cloud.js?v=7></script><script src=app.js?v=12></script><script src=memories.js?v=11></script></html>
