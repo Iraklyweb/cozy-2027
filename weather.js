@@ -73,5 +73,13 @@ function startWorld(){
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting})
  let visible=true
  observer.observe($('#world'))
- setInterval(()=>{if(!motion.matches&&!document.hidden&&($('#atlas').open||visible))paintWorld()},150)
+ let last=0
+ function frame(now){
+  if(!motion.matches&&!document.hidden&&($('#atlas').open||visible)&&now-last>=40){
+   last=now
+   paintWorld()
+  }
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
 }
