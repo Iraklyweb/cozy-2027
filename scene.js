@@ -154,13 +154,14 @@ if(month===12){
  if(x%9===0){const k=['#fff89b','#ff6d64','#7affda','#ffb53b'][(x/9+floor(t))%4];glow(x,y+3,6,k);r(x-1,y+1,3,4,k)}
  }
 }
-if(n>0&&n===total()){
+if(n>0&&n===(el===sample&&traveling?pastFrame.limit:total())){
  for(let j=0;j<5;j++){
  let x=42+j*78+sin(t*.4+j)*6,y=25+sin(j*4+t*.6)*7
  oval(x,y,12,14,['#ff6854','#6a52bd','#ffb132','#d84666','#50a6b1'][j]);oval(x,y,6,14,'#fff1bb');r(x-3,y+16,7,5,wood)
  }
 }
 const {got,item,heart,row}=drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cream,gold,roof,windowAt})
+if(el===world)mailbox(r,oval,row)
 if(grey)r(0,0,480,H,'#36569226')
 if(night)r(0,0,480,H,'#11194066')
 if(kind==='fog')for(let j=0;j<4;j++)r(0,54+j*11,480,26,'#e5eef43c')

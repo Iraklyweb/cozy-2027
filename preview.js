@@ -12,11 +12,15 @@ function choosePreview(home,instant=false){
 }
 function paintPreview(both=false){
  const [month,kind]=$('#season').value.split('/')
- const sky={month:+month,kind,night:$('#night').checked}
+ const sky={month:traveling?pastFrame.month:+month,kind:traveling?'offline':kind,night:$('#night').checked}
  if(both||!previewHome){draw(sample,previewCount,sky);markObject(sample,previewFocus)}
  if(both||previewHome){drawHome(sky,sampleHome,id=>previewSet.has(id));markObject(sampleHome,previewFocus)}
 }
 function previewHint(){
+ if(traveling){
+  $('#previewText').textContent=previewFocus<0?'Выберите предмет, чтобы узнать дату получения.':prizes[previewFocus]+' · '+closeDate(pastFrame.marks[previewFocus])
+  return
+ }
  $('#previewText').textContent=previewFocus<0?'Нажмите на предмет или выберите награду из списка.':people()[who(previewFocus)]+' · '+goals[previewFocus][0]+(save[previewFocus]?' · Выполнено '+closeDate(save[previewFocus]):' · Ещё не выполнено')
 }
 function previewPick(id,move=true){
@@ -29,10 +33,14 @@ function previewPick(id,move=true){
 function previewRefresh(){
  const stage=$('#stage').value
  const current=stage==='current'
- const ids=goals.map((g,i)=>i).filter(i=>active(goals[i]))
+ let ids=goals.map((g,i)=>i).filter(i=>active(goals[i]))
+ $('#badges').hidden=!traveling
+ if(traveling)ids=historyFrame()
+ else{
  previewCount=current?count():stage==='all'?ids.length:Math.min(+stage,ids.length)
  const ordered=ids.filter(i=>save[i]).concat(ids.filter(i=>!save[i]))
  previewSet=new Set(ordered.slice(0,previewCount))
+ }
  if(!previewSet.has(previewFocus))previewFocus=-1
  const items=ids.filter(i=>previewSet.has(i)&&prizes[i])
  const picker=$('#previewReward')
@@ -52,7 +60,7 @@ function openAtlas(){
  previewFocus=-1
  $('#atlas').showModal()
  $('#atlas').scrollTop=0
- previewRefresh()
+ timeMode(false)
  choosePreview(inHouse,true)
 }
 previewStrip.addEventListener('scroll',()=>{

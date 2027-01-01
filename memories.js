@@ -48,7 +48,7 @@ sizeWorld()
 function drawVillage({r,oval,line,glow,star,c,el,n,H,night,winter,t,dark,wood,cream,gold,roof,windowAt}){
  const preview=el.id==='sample'
  const simulated=preview?previewSet:null
- const got=i=>!!(goals[i]&&active(goals[i])&&(preview?simulated.has(i):save[i]))
+ const got=i=>!!(preview?simulated.has(i):goals[i]&&active(goals[i])&&save[i])
  el.rewards=[]
  const q=(H-160)/144
  const row=y=>Math.round(160+(y-160)*q)

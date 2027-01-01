@@ -208,7 +208,7 @@ function drawHome(sky,inside=document.querySelector("#inside"),owned=id=>!!(save
  r(210,170,9,2,ink);oval(215,161+Math.round(2*sin(t*2)),5,5,honey);r(214,158+sin(t*2)*2,2,6,sun)
  hit(14,214,174,18,18)
  }
- const stage=owned(4)?5:inside.id==='inside'?chestStage():0
+ const stage=owned(4)?5:inside.id==='inside'?chestStage():traveling?pastFrame.coins:$('#stage').value==='current'?chestStage():0
  if(stage){
  block(248,191,52,32,wood);block(249,185,50,14,oak);r(250,197,48,4,honey)
  for(let x of [254,289])r(x,187,5,34,honey)

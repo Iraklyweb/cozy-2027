@@ -17,7 +17,7 @@ trackers=game.trackers||{};save=game.progress
 $('header b').textContent='🌱 '+names.join(' & ')
 $('#loading').hidden=true
 $('#game').hidden=false
-start()
+start();checkMail()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }catch{
 $('#loading').hidden=false
