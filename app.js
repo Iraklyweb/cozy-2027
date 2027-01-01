@@ -6,7 +6,7 @@ function stats(){
 let now=new Date(),p=Math.min(100,Math.max(0,(now-new Date(2027,0,1))/315360000)),n=count(),x=xp(),lv=1+Math.floor(x/250)
 $('#level').textContent='★ Ур. '+lv+' · '+x+' XP'
 $('.stats').innerHTML=[['Прошло 2027 года',p.toFixed(1).replace('.',',')+'%',p,'#83d6ff'],['Квесты',n+' / 23 · '+Math.round(n/23*100)+'%',100*n/23,'#a5ea8a'],['До ур. '+(lv),250-x%250+' XP',x%250/2.5,'#ffd475']].map(([a,b,v,k])=>`<div><div class=row>${a}<b>${b}</b></div><div class=track><div class=fill style="background:${k};width:${v}%"></div></div></div>`).join('')
-$('footer').innerHTML='До конца 2027 года осталось дней — '+Math.ceil((100-p)*3.65)+' · '+(online?'Общая игра в облаке':'Сохранение только в этом браузере')+'<br><br><button onclick="backup()">Скачать прогресс</button> <button onclick="restore()">Загрузить прогресс</button>'
+$('footer').innerHTML='До конца 2027 года осталось дней — '+Math.ceil((100-p)*3.65)+' · '+(online?'Общая игра в облаке':'Сохранение только в этом браузере')+'<br><br><button onclick="backup()">Скачать прогресс</button>'
 }
 function render(){
 stats();draw($('#world'),count())
@@ -51,9 +51,8 @@ let f=document.createElement('i');f.textContent='✦';f.style.left=box.left+'px'
 f.animate([{},{transform:'translate('+(Math.random()*180-60)+'px,'+(-Math.random()*150)+'px)',opacity:0}],800).onfinish=()=>f.remove()
 }}
 function backup(){let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({duo2027:save}));a.download='duo2027.json';a.click()}
-function restore(){let f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{let all=JSON.parse(await f.files[0].text()).duo2027;if(!all||all.constructor!==Object||!Object.entries(all).every(([i,v])=>goals[+i]&&String(+i)===i&&new Date(v).toISOString()===v))throw Error();if(confirm('Заменить текущий прогресс сохранением из файла?')&&await sync({all}))flash('Игра загружена')}catch{flash('Не удалось прочитать файл игры')}};f.click()}
 function start(){render();setInterval(stats,60000);if(online)setInterval(()=>{if(!document.hidden)sync()},12000);else addEventListener('storage',()=>sync())
 
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)draw($('#world'),count())},220)
 }
-login()
+loadGame()
